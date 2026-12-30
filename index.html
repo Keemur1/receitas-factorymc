@@ -417,6 +417,7 @@
     }
   
   
+  
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -2190,38 +2191,73 @@
     function evaluateForAdvisor(recipe) {
       const maxIdx = GEN_ORDER.indexOf(savedState.advMaxGen);
       const rareMap = savedState.ownRare || {};
-      let canBuild = true, missingGen = null, usesRare = false, rareCap = Infinity;
+
+      // Helper: check if user owns enough rare gens for a specific version analysis
+      function checkVersionBuildable(av) {
+        let ok = true, missing = null, usesRare = false, rareLabel = '', costToBuy = 0;
+        for (const [gName, qty] of Object.entries(av.genTotals)) {
+          const key = gName.replace(' Generator', '');
+          if (GEN_ORDER.indexOf(key) > maxIdx) {
+            const owned = Number(rareMap[key]) || 0;
+            if (owned < qty) { ok = false; missing = key; break; }
+            usesRare = true;
+            rareLabel = `${qty}/${owned}× ${key}`;
+          } else {
+            costToBuy += qty * (GENERATOR_COSTS[gName] || 0);
+          }
+        }
+        return { ok, missing, usesRare, rareLabel, costToBuy };
+      }
+
+      // Check base buildability first
+      let canBuild = true, missingGen = null, usesRareBase = false, rareCap = Infinity;
       for (const g of recipe.shopping.gens) {
         const key = g.name.replace(' Generator', '');
         if (GEN_ORDER.indexOf(key) > maxIdx) {
           const owned = Number(rareMap[key]) || 0;
           if (owned < g.qty) { canBuild = false; missingGen = key; break; }
-          usesRare = true;
+          usesRareBase = true;
           rareCap = Math.min(rareCap, Math.floor(owned / g.qty));
         }
       }
-      const bestVer = recipe.versions[0];
-      const a = analyzeRecipeVersion(recipe, bestVer, 1);
-      let profitMin = a.profitMin, genCost = a.genCost, note = bestVer.tag;
-      if (usesRare && isFinite(rareCap)) {
-        if (recipe.genCount === 1 && rareCap > 1) {
-          const aOwned = analyzeRecipeVersion(recipe, bestVer, rareCap);
-          profitMin = aOwned.profitMin; genCost = 0;
-          note = `Usa todos os seus ${rareCap}× ${recipe.maxGenTier} em ${Math.max(1, recipe.machCount)} máq.!`;
-        } else {
-          const aBase = analyzeRecipeVersion(recipe, recipe.versions[recipe.versions.length - 1], 1);
-          profitMin = aBase.profitMin;
-          genCost = Math.max(0, recipe.shopping.gens.reduce((s, g) => s + (GEN_ORDER.indexOf(g.name.replace(' Generator','')) <= maxIdx ? g.qty * (GENERATOR_COSTS[g.name] || 0) : 0), 0));
-          note = `Aproveita seu ${recipe.maxGenTier} já comprado!`;
-        }
-      } else {
-        note = `${bestVer.name} • Payback ${formatFarmTime(genCost, Math.max(1, profitMin))}`;
+
+      if (!canBuild) {
+        const a0 = analyzeRecipeVersion(recipe, recipe.versions[0], 1);
+        return { recipe, canBuild: false, missingGen, profitMin: a0.profitMin, genCost: a0.genCost, profitPerBlock: a0.profitMin / Math.max(1, recipe.totalBlocksBase), note: `Precisa de ${missingGen}`, score: 0 };
       }
+
+      // Test all versions and pick the highest-profit one the user can ACTUALLY build!
+      let best = null;
+      for (const v of recipe.versions) {
+        const scaleTest = (recipe.genCount === 1 && usesRareBase && isFinite(rareCap) && rareCap > 1) ? rareCap : 1;
+        const av = analyzeRecipeVersion(recipe, v, scaleTest);
+        const chk = checkVersionBuildable(av);
+        if (!chk.ok) continue;
+        if (!best || av.profitMin > best.profitMin) {
+          const note = chk.usesRare
+            ? (scaleTest > 1
+                ? `Usa todos os seus ${scaleTest}× ${recipe.maxGenTier} em ${Math.max(1, recipe.machCount)} máq.!`
+                : `${v.name.replace(/^[^\wÀ-ú]+\s*/, '')} • Usa ${chk.rareLabel} já comprado`)
+            : `${v.name.replace(/^[^\wÀ-ú]+\s*/, '')} • Escalável • Payback ${formatFarmTime(chk.costToBuy, Math.max(1, av.profitMin))}`;
+          best = { profitMin: av.profitMin, genCost: chk.costToBuy, note, usesRare: chk.usesRare };
+        }
+      }
+
+      // Fallback to base version if somehow no version passed (e.g. composite with base gens)
+      if (!best) {
+        const baseVer = recipe.versions.find(v => v.profile === 'base') || recipe.versions[recipe.versions.length - 1];
+        const av = analyzeRecipeVersion(recipe, baseVer, 1);
+        const chk = checkVersionBuildable(av);
+        best = { profitMin: av.profitMin, genCost: chk.costToBuy, note: `Versão Base • Aproveita seu ${recipe.maxGenTier}`, usesRare: usesRareBase };
+      }
+
+      const profitMin = best.profitMin;
+      const genCost = best.genCost;
       const profitPerBlock = profitMin / Math.max(1, recipe.totalBlocksBase);
       const catFactor = savedState.advCat === 'all' ? 1 : (recipe.category === savedState.advCat ? 2.5 : 0.1);
       const effortPenalty = Math.pow(recipe.totalBlocksBase, savedState.advCat === 'small' ? 0.65 : 0.32);
       const score = (profitMin / effortPenalty) * catFactor;
-      return { recipe, canBuild, missingGen, profitMin, genCost, profitPerBlock, note, score };
+      return { recipe, canBuild: true, missingGen: null, profitMin, genCost, profitPerBlock, note: best.note, score };
     }
 
     // =========================================================================
