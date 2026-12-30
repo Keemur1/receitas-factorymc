@@ -6,6 +6,7 @@
   <title>Receitas FactoryMC</title>
   <style>
     :root {
+      color-scheme: dark;
       --background: #0f1117;
       --card: #171a23;
       --border: #2a2f3d;
@@ -22,6 +23,7 @@
       --chart-4: #a855f7;
     }
     html.light {
+      color-scheme: light;
       --background: #f8fafc;
       --card: #ffffff;
       --border: #e2e8f0;
@@ -422,6 +424,8 @@
     .border-2 { border-width: 2px; }
     .min-w-0 { min-width: 0px; }
   
+  
+    select, option { background-color: var(--card); color: var(--foreground); }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -467,22 +471,25 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 text-xs">
           <!-- 1. Income -->
           <div class="space-y-2">
-            <div class="font-bold text-[var(--foreground)]">1. Quanto você ganha hoje?</div>
-            <div class="flex items-center gap-1.5">
-              <input id="adv-income-val" type="number" min="1" step="10" value="10" class="w-16 h-8 rounded-md bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-              <select id="adv-income-unit" class="h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]">
-                <option value="1e3">k/min</option>
-                <option value="1e6" selected>M/min</option>
-                <option value="1e9">B/min</option>
-                <option value="1e12">T/min</option>
-              </select>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--foreground)]">1. Quanto você ganha hoje?</span>
+              <span id="adv-income-preview" class="font-mono font-bold text-[var(--success)]">$10 M/min</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="adv-income-val" type="number" min="1" step="10" value="10" placeholder="Ex: 500" class="w-16 h-8 rounded-md bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <div class="flex items-center gap-1">
+                <button type="button" data-adv-unit="1e3" class="adv-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">k/min</button>
+                <button type="button" data-adv-unit="1e6" class="adv-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">M/min</button>
+                <button type="button" data-adv-unit="1e9" class="adv-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">B/min</button>
+                <button type="button" data-adv-unit="1e12" class="adv-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">T/min</button>
+              </div>
             </div>
             <div class="flex flex-wrap gap-1">
-              <button data-adv-inc="1,1e6" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">1M</button>
-              <button data-adv-inc="100,1e6" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100M</button>
-              <button data-adv-inc="100,1e9" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100B</button>
-              <button data-adv-inc="500,1e9" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500B</button>
-              <button data-adv-inc="1,1e12" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">1T</button>
+              <button data-adv-inc="1,1e6" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">1M/m</button>
+              <button data-adv-inc="100,1e6" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100M/m</button>
+              <button data-adv-inc="100,1e9" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100B/m</button>
+              <button data-adv-inc="500,1e9" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500B/m</button>
+              <button data-adv-inc="1,1e12" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">1T/m</button>
             </div>
           </div>
 
@@ -774,23 +781,26 @@
         <!-- Step 1 & 2: Money + Generators -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2 text-xs">
-            <div class="font-bold text-[var(--foreground)]">1. Quanto você ganha por minuto hoje?</div>
-            <div class="flex items-center gap-1.5">
-              <input id="ob-income-val" type="number" min="1" step="10" value="10" class="w-16 h-8 rounded-md bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
-              <select id="ob-income-unit" class="h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]">
-                <option value="1e3">k/min</option>
-                <option value="1e6" selected>M/min</option>
-                <option value="1e9">B/min</option>
-                <option value="1e12">T/min</option>
-              </select>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--foreground)]">1. Quanto você ganha por minuto hoje?</span>
+              <span id="ob-income-preview" class="font-mono font-bold text-[var(--success)]">$10 M/min</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="ob-income-val" type="number" min="1" step="10" value="10" placeholder="Ex: 500" class="w-16 h-8 rounded-md bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <div class="flex items-center gap-1">
+                <button type="button" data-ob-unit="1e3" class="ob-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">k/min</button>
+                <button type="button" data-ob-unit="1e6" class="ob-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">M/min</button>
+                <button type="button" data-ob-unit="1e9" class="ob-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">B/min</button>
+                <button type="button" data-ob-unit="1e12" class="ob-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs">T/min</button>
+              </div>
             </div>
             <div class="flex flex-wrap gap-1">
-              <button type="button" data-ob-inc="100,1e3" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100k</button>
-              <button type="button" data-ob-inc="10,1e6" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">10M</button>
-              <button type="button" data-ob-inc="500,1e6" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500M</button>
-              <button type="button" data-ob-inc="50,1e9" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">50B</button>
-              <button type="button" data-ob-inc="500,1e9" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500B</button>
-              <button type="button" data-ob-inc="2,1e12" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">2T</button>
+              <button type="button" data-ob-inc="100,1e3" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100k/m</button>
+              <button type="button" data-ob-inc="10,1e6" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">10M/m</button>
+              <button type="button" data-ob-inc="500,1e6" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500M/m</button>
+              <button type="button" data-ob-inc="50,1e9" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">50B/m</button>
+              <button type="button" data-ob-inc="500,1e9" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500B/m</button>
+              <button type="button" data-ob-inc="2,1e12" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">2T/m</button>
             </div>
           </div>
 
@@ -947,16 +957,20 @@
       { mk: 7, pct: 700, mult: 8.0, cost: 50e9 }, { mk: 8, pct: 1500, mult: 16.0, cost: 1e12 },
     ];
 
+    // Real server throughput model calibrated against live in-game tests:
+    // +1 tick (1/60 of 3s) cycle overhead + ~14.15 items/3s (~4.72/s) single-lane belt feed cap.
+    // Matches live Warp Core Compacta measurements: Mk7 = $122B/min (10.91/3s) & Mk8 = $190B/min (14.15/3s).
+    const REAL_BELT_CAP_3S = 14.15;
     const UPGRADE_TIERS = [
-      { mk: 1, faster: 0, bonus: 0, speedMult: 1.00, bonusMult: 1.00 },
-      { mk: 2, faster: 25, bonus: 10, speedMult: 1.25, bonusMult: 1.10 },
-      { mk: 3, faster: 67, bonus: 20, speedMult: 1.6667, bonusMult: 1.20 },
-      { mk: 4, faster: 150, bonus: 35, speedMult: 2.50, bonusMult: 1.35 },
-      { mk: 5, faster: 233, bonus: 50, speedMult: 3.3333, bonusMult: 1.50 },
-      { mk: 6, faster: 567, bonus: 100, speedMult: 6.6667, bonusMult: 2.00 },
+      { mk: 1, faster: 0,    bonus: 0,   speedMult: 1.00,    bonusMult: 1.00 },
+      { mk: 2, faster: 25,   bonus: 10,  speedMult: 1.25,    bonusMult: 1.10 },
+      { mk: 3, faster: 67,   bonus: 20,  speedMult: 1.6667,  bonusMult: 1.20 },
+      { mk: 4, faster: 150,  bonus: 35,  speedMult: 2.50,    bonusMult: 1.35 },
+      { mk: 5, faster: 233,  bonus: 50,  speedMult: 3.3333,  bonusMult: 1.50 },
+      { mk: 6, faster: 567,  bonus: 100, speedMult: 6.6667,  bonusMult: 2.00 },
       { mk: 7, faster: 1233, bonus: 150, speedMult: 13.3333, bonusMult: 2.50 },
       { mk: 8, faster: 2567, bonus: 200, speedMult: 26.6667, bonusMult: 3.00 },
-    ];
+    ].map(t => ({ ...t, effSpeed: Math.min(REAL_BELT_CAP_3S, 1 / (1 / t.speedMult + 1 / 60)) }));
 
     const MACHINE_COSTS = {
       'Crusher':           [1e3,   20e3,   150e3,   1e6,   9e6,    60e6,   500e6,  5e9],
@@ -1105,36 +1119,42 @@
       { x: 7, z: 4, label: 'Amethyst #3', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'teleporter' },
     ];
 
-    // V2 TURBO 2x ZERO-JAM (5x13 — 3 PURE Splitters + 1 Lift/Dropper Crown Bridge + 2x Fab#2 + 2x Seller — ZERO MIXED BELTS!)
+    // V2 TURBO 2x ZERO-JAM (5x15 — 3 PURE Splitters outputting ONLY to real belts + 1 Lift/Dropper Crown Bridge + 2x Fab#2 + 2x Seller!)
     const WARP_V2_Y1 = [
       ...WARP_Y1_CORE_LEFT,
-      // Star pure stream (Z=1 -> Splitter Star at (10,1) -> Top of Fab A (10,3) & Top of Fab B (12,3))
+      // Star pure stream (Z=1 -> Splitter Star at (10,1) -> 2 real belts to Top of Fab A (10,3) & Top of Fab B (14,3))
       { x: 9, z: 1, label: 'Smelter', sub: 'Star Crystal', dir: '→', kind: 'machine', branch: 'star' },
       { x: 10, z: 1, label: 'Splitter Star', sub: 'Só Star (↓→)', dir: '↓→', kind: 'splitter', branch: 'splitter' },
       { x: 11, z: 1, label: 'Esteira', sub: 'Só Star', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 12, z: 1, label: 'Esteira', sub: 'Só Star', dir: '↓', kind: 'belt', branch: 'belt' },
-      // Crown pure bridge (Lift at (9,2) -> Y=6 -> Dropper onto (11,2) -> Splitter Crown at (11,3) -> Fab A Right & Fab B Left!)
+      { x: 12, z: 1, label: 'Esteira', sub: 'Só Star', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 13, z: 1, label: 'Esteira', sub: 'Só Star', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 14, z: 1, label: 'Esteira', sub: 'Só Star', dir: '↓', kind: 'belt', branch: 'belt' },
+      // Crown pure bridge (Lift (9,2) -> Y=6 -> Dropper onto (12,2) -> Splitter Crown (12,3) -> 2 real belts (11,3)← & (13,3)→!)
       { x: 9, z: 2, label: 'Lift ⬆', sub: 'Sobe Crown Y=6', dir: '⬆', kind: 'lift', branch: 'lift' },
       { x: 10, z: 2, label: 'Esteira', sub: 'Topo Fab A', dir: '↓', kind: 'belt', branch: 'belt' },
-      { x: 11, z: 2, label: 'Esteira ⬇Crn', sub: 'Recebe Crown', dir: '↓', kind: 'drop_belt', branch: 'belt' },
-      { x: 12, z: 2, label: 'Esteira', sub: 'Topo Fab B', dir: '↓', kind: 'belt', branch: 'belt' },
-      // Z=3: Fab A (10,3), Splitter Crown (11,3), Fab B (12,3), Teleporter pure right-wrap (13,3)
+      { x: 12, z: 2, label: 'Esteira ⬇Crn', sub: 'Recebe Crown', dir: '↓', kind: 'drop_belt', branch: 'belt' },
+      { x: 14, z: 2, label: 'Esteira', sub: 'Topo Fab B', dir: '↓', kind: 'belt', branch: 'belt' },
+      // Z=3: Fab A (10,3), Esteira ← (11,3), Splitter Crown (12,3), Esteira → (13,3), Fab B (14,3), Teleporter pure wrap (15,3)
       { x: 9, z: 3, label: 'Esteira', sub: 'Esq. Fab A', dir: '→', kind: 'belt', branch: 'belt' },
       { x: 10, z: 3, label: 'Fabricator #2 A', sub: 'Warp Core (↓)', dir: '↓', kind: 'final', branch: 'final' },
-      { x: 11, z: 3, label: 'Splitter Crown', sub: 'Só Crown (←→)', dir: '←→', kind: 'splitter', branch: 'splitter' },
-      { x: 12, z: 3, label: 'Fabricator #2 B', sub: 'Warp Core (↓)', dir: '↓', kind: 'final', branch: 'final' },
-      { x: 13, z: 3, label: 'Esteira', sub: 'Dir. Fab B', dir: '←', kind: 'belt', branch: 'belt' },
-      // Z=4: Splitter Teleporter (9,4) + Seller #1 (10,4) + Seller #2 (12,4) + Teleporter pure wrap (13,4)
+      { x: 11, z: 3, label: 'Esteira', sub: 'Dir. Fab A', dir: '←', kind: 'belt', branch: 'belt' },
+      { x: 12, z: 3, label: 'Splitter Crown', sub: 'Só Crown (←→)', dir: '←→', kind: 'splitter', branch: 'splitter' },
+      { x: 13, z: 3, label: 'Esteira', sub: 'Esq. Fab B', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 14, z: 3, label: 'Fabricator #2 B', sub: 'Warp Core (↓)', dir: '↓', kind: 'final', branch: 'final' },
+      { x: 15, z: 3, label: 'Esteira', sub: 'Dir. Fab B', dir: '←', kind: 'belt', branch: 'belt' },
+      // Z=4: Splitter Teleporter (9,4) + Seller #1 (10,4) + Seller #2 (14,4) + Teleporter pure wrap (15,4)
       { x: 9, z: 4, label: 'Splitter Tel.', sub: 'Só Tel (↑↓)', dir: '↑↓', kind: 'splitter', branch: 'splitter' },
       { x: 10, z: 4, label: 'Seller #1', sub: 'Vende Fab A', dir: '$', kind: 'seller', branch: 'final' },
-      { x: 12, z: 4, label: 'Seller #2', sub: 'Vende Fab B', dir: '$', kind: 'seller', branch: 'final' },
-      { x: 13, z: 4, label: 'Esteira', sub: 'Só Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 14, z: 4, label: 'Seller #2', sub: 'Vende Fab B', dir: '$', kind: 'seller', branch: 'final' },
+      { x: 15, z: 4, label: 'Esteira', sub: 'Só Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
       // Z=5: Teleporter pure bottom belt around Sellers to Fab B Right
       { x: 9, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
       { x: 10, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
       { x: 11, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
       { x: 12, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 13, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 13, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 14, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 15, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
     ];
     const WARP_V2_Y6 = [
       // Emerald (+5 -> Dropper at 2,1)
@@ -1145,10 +1165,11 @@
       { x: 2, z: 2, label: 'Esteira', sub: 'Só Emerald', dir: '↑', kind: 'belt', branch: 'belt' },
       { x: 3, z: 2, label: 'Emerald #5', sub: 'Emerald', dir: '←', kind: 'gen', branch: 'crown' },
       { x: 2, z: 3, label: 'Emerald #6', sub: 'Emerald', dir: '↑', kind: 'gen', branch: 'crown' },
-      // Star (+2 -> Dropper at 7,1)
+      // Star (+3 -> Dropper at 7,1)
       { x: 6, z: 1, label: 'Star #2', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
       { x: 7, z: 1, label: 'Dropper ⬇', sub: 'Cai em (7,1)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 8, z: 1, label: 'Star #3', sub: 'Fallen Star', dir: '←', kind: 'gen', branch: 'star' },
+      { x: 7, z: 2, label: 'Star #4', sub: 'Fallen Star', dir: '↑', kind: 'gen', branch: 'star' },
       // Diamond (+4 -> Dropper at 5,3)
       { x: 4, z: 3, label: 'Diamond #2', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'teleporter' },
       { x: 5, z: 3, label: 'Dropper ⬇', sub: 'Cai em (5,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
@@ -1167,10 +1188,11 @@
       // Echo (+1 -> Dropper at 5,5)
       { x: 4, z: 5, label: 'Echo #2', sub: 'Echo Shard', dir: '→', kind: 'gen', branch: 'teleporter' },
       { x: 5, z: 5, label: 'Dropper ⬇', sub: 'Cai em (5,5)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
-      // Crown Bridge in Y=6 (receives from Lift at (9,2) -> drops onto (11,2) above Splitter Crown!)
+      // Crown Bridge in Y=6 (receives from Lift at (9,2) -> drops onto (12,2) above Splitter Crown!)
       { x: 9, z: 2, label: 'Saída Lift ⬆', sub: 'Vem de (9,2)', dir: '→', kind: 'belt', branch: 'lift' },
       { x: 10, z: 2, label: 'Esteira', sub: 'Só Crown', dir: '→', kind: 'belt', branch: 'lift' },
-      { x: 11, z: 2, label: 'Dropper ⬇', sub: 'Cai em (11,2)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
+      { x: 11, z: 2, label: 'Esteira', sub: 'Só Crown', dir: '→', kind: 'belt', branch: 'lift' },
+      { x: 12, z: 2, label: 'Dropper ⬇', sub: 'Cai em (12,2)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
     ];
 
     // TELEPORTER — 100% ZERO-JAM 2-FLOOR BLUEPRINTS (3x8 — ZERO MIXED BELTS!)
@@ -1229,7 +1251,7 @@
       {
         id: 'warp_core', name: 'Warp Core', category: 'medium', effortLabel: '🟡 Média (Melhor ROI!)',
         accent: 'var(--chart-1)', price: 13.99e6, priceLabel: '$13,99M',
-        summaryCard: 'CAMPEÃ ANTI-TRAVAMENTO: Versão Compacta (5×9, 0 Splitters, 0 esteiras mistas = $149B/min) ou Turbo 2× (3 Splitters puros = $298B/min)!',
+        summaryCard: 'CAMPEÃ ANTI-TRAVAMENTO: Compacta (5×9, 0 Splitters = $190B/min no Mk 8) ou Turbo 2× (5×15, 2× Fab #2 = $380B/min sem travar)!',
         maxGenTier: 'Star', genCount: 8, machCount: 18, totalBlocksBase: 26,
         tree: {
           width: 1260, height: 756, nodeW: 152, nodeH: 60, colX: [16, 194, 372, 550, 728, 906, 1084], bandRight: 192,
@@ -1293,24 +1315,24 @@
         versions: [
           {
             id: 'v1_compact', name: '🟢 Compacta Anti-Travamento (Recomendada!)', tag: '0 Splitters • 0 Lifts • 5 × 9 • ZERO Mistura', profile: 'zero_split',
-            desc: 'Mais rápida, menor (5×9) e 100% IMPOSSÍVEL de travar! Cada máquina recebe seus ingredientes por lados separados, 0 Splitters e só 4 Droppers em Y=6 ($149B/min; vira $358B/min no Fab Mk8!).',
+            desc: 'Mais rápida, menor (5×9) e 100% IMPOSSÍVEL de travar! Cada máquina recebe seus ingredientes por lados separados, 0 Splitters e 4 Droppers em Y=6 (no Mk 8, 1 esteira por lado limita 1× Fab #2 em ~$190B/min).',
             rows: 5, cols: 9, rowNames: { 1: 'Z=1 (Em+Star)', 2: 'Z=2 (Crn→Fab#2)', 3: 'Z=3 (Tel Cima)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
             y1: WARP_V1_Y1, y6: WARP_V1_Y6,
             tips: [
-              { title: 'ZERO Esteiras Misturadas!', text: 'Assem #3 (Topo+Esq), Assem #1 (Topo+Baixo), Assem #2 (Topo+Esq), Fab #1 e Fab #2 (Topo+Esq+Baixo). Mesmo se 1 material lotar 100%, os outros entram livres!' },
-              { title: 'Mais fácil repetir 5×9 que fazer ponte', text: 'Cada módulo ocupa só 5×9 (45 blocos) e rende $149B/min — 7 módulos lado a lado já passam de $1T/min sem nenhum Splitter ou Lift!' },
-              { title: 'Só 4 Droppers em Y=6', text: 'Emerald (+2) em (2,1), Star (+1) em (7,1), Diamond (+2) em (5,3) e Amethyst (+2) em (7,3). Echo não precisa de extra!' },
+              { title: 'Por que bate ~$190B/min no Mk 8?', text: 'No servidor, cada esteira entrega ~14,15 itens/3s (~4,7/s) por lado da máquina — então 1× Fab #2 Mk 8 satura em ~$190B/min ($122B/min no Mk 7), mesmo sobrando material!' },
+              { title: 'ZERO Esteiras Misturadas!', text: 'Assem #3 (Topo+Esq), Assem #1 (Topo+Baixo), Assem #2 (Topo+Esq), Fab #1 e Fab #2 (Topo+Esq+Baixo). Nunca tranca!' },
+              { title: 'Quer dobrar pra $380B/min?', text: 'Use a versão Turbo 2× ao lado (2× Fab #2 = 2 esteiras consumindo em paralelo) ou monte 2× Compactas lado a lado!' },
             ],
           },
           {
-            id: 'v2_turbo', name: '⚡ Turbo 2× Anti-Travamento', tag: '3 Splitters Puros • 1 Lift • 2× Fab #2 • 5 × 13', profile: 'turbo_2x', hasInlineSellers: true,
-            desc: 'Dobra a produção ($298B/min) compartilhando 1 Teleporter SEM misturar nenhum item: 1 Splitter puro pra Star, 1 pra Crown (com ponte Lift→Dropper) e 1 pra Teleporter!',
-            rows: 5, cols: 13, rowNames: { 1: 'Z=1 (Star→Split)', 2: 'Z=2 (Crn→Lift)', 3: 'Z=3 (FabA/Split/FabB)', 4: 'Z=4 (Tel/Sellers)', 5: 'Z=5 (Debris+Wrap)' },
+            id: 'v2_turbo', name: '⚡ Turbo 2× Anti-Travamento', tag: '3 Splitters Puros • 1 Lift • 2× Fab #2 • 5 × 15', profile: 'turbo_2x', hasInlineSellers: true,
+            desc: 'Quebra o limite da esteira única ($190B/min) usando 2× Fab #2 em paralelo ($380B/min no Mk 8!) com 1 único Teleporter e ZERO esteiras misturadas (todo Splitter sai em esteira real)!',
+            rows: 5, cols: 15, rowNames: { 1: 'Z=1 (Star→Split)', 2: 'Z=2 (Crn→Lift)', 3: 'Z=3 (FabA/Split/FabB)', 4: 'Z=4 (Tel/Sellers)', 5: 'Z=5 (Debris+Wrap)' },
             y1: WARP_V2_Y1, y6: WARP_V2_Y6,
             tips: [
-              { title: 'Por que 3 Splitters puros + 1 Lift?', text: 'Como cada Fabricator precisa de 3 lados separados sem misturar itens, Crown sobe no Lift (9,2) → Y=6 → cai no Dropper (11,2) direto no Splitter Crown (11,3) entre Fab A e Fab B!' },
-              { title: '2 Sellers diretos em (10,4) e (12,4)', text: 'Fab A e Fab B jogam ↓ direto em 2 Sellers ($2,5k cada), liberando o corredor de baixo Z=5 pro Teleporter dar a volta sem cruzar nada!' },
-              { title: '4 módulos = $1,19T/min', text: 'Economiza Teleporters e geradores: $397B de geradores por módulo de $298B/min (payback de 1,3 min!).' },
+              { title: 'Todo Splitter sai em Esteira real!', text: 'Splitter Crown em (12,3) divide pra esteira (11,3)← Fab A e esteira (13,3)→ Fab B. Crown sobe pelo Lift (9,2) → Y=6 → Dropper (12,2).' },
+              { title: '2× Fab #2 = $380B/min no Mk 8!', text: 'Como 1 esteira limita cada Fab #2 a ~14,15/3s, dividir para 2× Fab #2 dobra o ganho real aproveitando o mesmo Fabricator #1 (Teleporter)!' },
+              { title: '2 Sellers diretos em (10,4) e (14,4)', text: 'Fab A e Fab B jogam ↓ direto em 2 Sellers ($2,5k cada), liberando o corredor Z=5 pro Teleporter dar a volta sem cruzar nada!' },
             ],
           },
           {
@@ -1692,9 +1714,9 @@
         ],
         versions: [
           {
-            id: 'v1_split', name: '⚡ Enxuta Anti-Travamento c/ 1 Splitter Puro', tag: '1 Splitter Puro • 5 × 8 • ZERO Mistura', profile: 'zero_split',
-            desc: 'Usa 1 Splitter puro em (7,3) só para Charged Battery alimentar o Fabricator E o Mixer — ZERO esteiras misturadas, impossível de travar!',
-            rows: 5, cols: 8, rowNames: { 1: 'Z=1 (Ouro→Core)', 2: 'Z=2 (Debris+Dia)', 3: 'Z=3 (Bat→Split→Fab)', 4: 'Z=4 (Red+Mixer)', 5: 'Z=5 (Sun→Frz)' },
+            id: 'v1_split', name: '⚡ Enxuta Anti-Travamento c/ 1 Splitter Puro', tag: '1 Splitter Puro • 5 × 9 • ZERO Mistura', profile: 'zero_split',
+            desc: 'Usa 1 Splitter puro em (7,3) saindo em 2 esteiras reais só para Charged Battery (Fabricator + Mixer) — ZERO esteiras misturadas!',
+            rows: 5, cols: 9, rowNames: { 1: 'Z=1 (Ouro→Core)', 2: 'Z=2 (Debris+Dia)', 3: 'Z=3 (Bat→Split→Fab)', 4: 'Z=4 (Red+Est.)', 5: 'Z=5 (Sun→Mixer)' },
             y1: [
               { x: 1, z: 1, label: 'Gold Gen', sub: 'Raw Gold', dir: '→', kind: 'gen', branch: 'core' },
               { x: 2, z: 1, label: 'Crusher', sub: 'Gold Dust', dir: '→', kind: 'machine', branch: 'core' },
@@ -1703,12 +1725,13 @@
               { x: 5, z: 1, label: 'Assembler #2', sub: 'Neth. Core', dir: '→', kind: 'machine', branch: 'core' },
               { x: 6, z: 1, label: 'Esteira', sub: 'Só Core', dir: '→', kind: 'belt', branch: 'belt' },
               { x: 7, z: 1, label: 'Esteira', sub: 'Só Core', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 8, z: 1, label: 'Esteira', sub: 'Só Core', dir: '↓', kind: 'belt', branch: 'belt' },
+              { x: 8, z: 1, label: 'Esteira', sub: 'Só Core', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 9, z: 1, label: 'Esteira', sub: 'Só Core', dir: '↓', kind: 'belt', branch: 'belt' },
               { x: 2, z: 2, label: 'Neth. Gen', sub: 'Anc. Debris', dir: '→', kind: 'gen', branch: 'core' },
               { x: 3, z: 2, label: 'Crusher', sub: 'Debris Dust', dir: '→', kind: 'machine', branch: 'core' },
               { x: 4, z: 2, label: 'Smelter', sub: 'Baixo Assem#1', dir: '↑', kind: 'machine', branch: 'core' },
               { x: 5, z: 2, label: 'Diamond Gen', sub: 'Baixo Assem#2', dir: '↑', kind: 'gen', branch: 'core' },
-              { x: 8, z: 2, label: 'Esteira', sub: 'Topo Fab', dir: '↓', kind: 'belt', branch: 'belt' },
+              { x: 9, z: 2, label: 'Esteira', sub: 'Topo Fab', dir: '↓', kind: 'belt', branch: 'belt' },
               { x: 1, z: 3, label: 'Copper Gen', sub: 'Raw Copper', dir: '→', kind: 'gen', branch: 'bat1' },
               { x: 2, z: 3, label: 'Crusher', sub: 'Copper Dust', dir: '→', kind: 'machine', branch: 'bat1' },
               { x: 3, z: 3, label: 'Smelter', sub: 'Copper Ingot', dir: '→', kind: 'machine', branch: 'bat1' },
@@ -1716,18 +1739,22 @@
               { x: 5, z: 3, label: 'Assembler #3', sub: 'Battery (2 lad)', dir: '→', kind: 'machine', branch: 'bat1' },
               { x: 6, z: 3, label: 'Charger', sub: 'Charged Bat.', dir: '→', kind: 'machine', branch: 'bat1' },
               { x: 7, z: 3, label: 'Splitter Bat.', sub: 'Só Bat (→↓)', dir: '→↓', kind: 'splitter', branch: 'splitter' },
-              { x: 8, z: 3, label: 'Fabricator', sub: 'FR (3 lados)', dir: '→', kind: 'final', branch: 'final' },
+              { x: 8, z: 3, label: 'Esteira', sub: 'Esq. Fab', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 9, z: 3, label: 'Fabricator', sub: 'FR (3 lados)', dir: '→', kind: 'final', branch: 'final' },
               { x: 5, z: 4, label: 'Redstone Gen', sub: 'Baixo Assem#3', dir: '↑', kind: 'gen', branch: 'bat1' },
-              { x: 7, z: 4, label: 'Mixer', sub: 'Plasma (2 lad)', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 8, z: 4, label: 'Esteira', sub: 'Baixo Fab', dir: '↑', kind: 'belt', branch: 'belt' },
-              { x: 5, z: 5, label: 'Sun Gen', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
-              { x: 6, z: 5, label: 'Freezer', sub: 'Frozen Sun', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 7, z: 5, label: 'Esteira', sub: 'Baixo Mixer', dir: '↑', kind: 'belt', branch: 'belt' },
+              { x: 7, z: 4, label: 'Esteira', sub: 'Topo Mixer', dir: '↓', kind: 'belt', branch: 'belt' },
+              { x: 9, z: 4, label: 'Esteira', sub: 'Baixo Fab', dir: '↑', kind: 'belt', branch: 'belt' },
+              { x: 4, z: 5, label: 'Sun Gen', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
+              { x: 5, z: 5, label: 'Freezer', sub: 'Frozen Sun', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 6, z: 5, label: 'Esteira', sub: 'Esq. Mixer', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 7, z: 5, label: 'Mixer', sub: 'Plasma (2 lad)', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 8, z: 5, label: 'Esteira', sub: 'Só Plasma', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 9, z: 5, label: 'Esteira', sub: 'Só Plasma', dir: '↑', kind: 'belt', branch: 'belt' },
             ],
             y6: [],
             tips: [
-              { title: 'ZERO Esteiras Misturadas!', text: 'Splitter (7,3) só divide Charged Battery: → entra na ESQUERDA do Fabricator (8,3) e ↓ entra no TOPO do Mixer (7,4)! Core entra no TOPO e Plasma por BAIXO do Fabricator!' },
-              { title: 'Fácil de escalar com Sun extras', text: 'Coloque Sun Generators extras entrando na esteira antes do Freezer (6,5) conforme for upando o Freezer!' },
+              { title: 'Splitter sai em 2 Esteiras reais!', text: 'Splitter (7,3) só divide Charged Battery: (8,3)→ entra na ESQUERDA do Fabricator (9,3) e (7,4)↓ entra no TOPO do Mixer (7,5)! Core entra no TOPO e Plasma por BAIXO do Fabricator!' },
+              { title: 'Fácil de escalar com Sun extras', text: 'Coloque Sun Generators extras entrando na esteira antes do Freezer (5,5) conforme for upando o Freezer!' },
               { title: 'Peça da Time Machine', text: 'Já fica pronto e 100% anti-travamento!' },
             ],
           },
@@ -2207,10 +2234,10 @@
           const maxR = Math.max(...ins.map(x => x.rate));
           const mtype = getNodeMachineType(n);
           const t = getTier(mtype);
-          const cap = scale * t.speedMult;
+          const cap = scale * t.effSpeed;
           const act = Math.min(minR, cap);
           simOut[n.id] = act * t.bonusMult;
-          if (minR > cap * 1.02) speedBottlenecks.push({ node: n, mtype, mk: t.mk, inRate: minR, cap, need: Math.ceil(minR / t.speedMult - 1e-9) });
+          if (minR > cap * 1.02) speedBottlenecks.push({ node: n, mtype, mk: t.mk, inRate: minR, cap, need: Math.ceil(minR / t.effSpeed - 1e-9) });
           if (ins.length > 1 && maxR > minR * 1.02) {
             ins.filter(x => x.rate <= minR * 1.01).forEach(x => bottlenecks.push({ at: n, starving: nMap[x.id], have: x.rate, need: maxR }));
           }
@@ -2249,20 +2276,20 @@
         return { rate, profitMin: rate * 20 * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts, droppers, splitters, lifts, optCount, optOut, bottlenecks, speedBottlenecks };
       }
 
-      // Backward pass for zero_split or turbo_2x / turbo_split
+      // Backward pass for zero_split or turbo_2x / turbo_split (using real calibrated effSpeed!)
       if (finalNode.kind === 'gen' && pOf[finalNode.id].length === 0) {
         optCrafts[finalNode.id] = scale; optOut[finalNode.id] = scale; optCount[finalNode.id] = scale;
       } else {
         const ft = getTier(getNodeMachineType(finalNode));
         const maxC = scale * maxRootMult;
         const targetC = profile === 'zero_split'
-          ? Math.min(maxC, scale * ft.speedMult)
+          ? Math.min(maxC, scale * ft.effSpeed)
           : profile === 'turbo_2x'
-            ? Math.min(maxC, scale * ft.speedMult * 2)
-            : Math.min(maxC, scale * ft.speedMult * ft.bonusMult);
+            ? Math.min(maxC, scale * ft.effSpeed * 2)
+            : Math.min(maxC, scale * ft.effSpeed * ft.bonusMult);
         optCrafts[finalNode.id] = targetC;
         optOut[finalNode.id] = targetC * ft.bonusMult;
-        optCount[finalNode.id] = Math.max(1, Math.ceil(targetC / ft.speedMult - 1e-9));
+        optCount[finalNode.id] = Math.max(1, Math.ceil(targetC / ft.effSpeed - 1e-9));
       }
 
       for (const n of [...topo].reverse()) {
@@ -2275,7 +2302,7 @@
         } else {
           const t = getTier(getNodeMachineType(n));
           optCrafts[n.id] = neededOut / t.bonusMult;
-          optCount[n.id] = Math.max(1, Math.ceil(optCrafts[n.id] / t.speedMult - 1e-9));
+          optCount[n.id] = Math.max(1, Math.ceil(optCrafts[n.id] / t.effSpeed - 1e-9));
         }
       }
 
@@ -2402,13 +2429,31 @@
       document.getElementById('top-mk-pill').textContent = `Sel${savedState.sellerMk} • As${u.Assembler} Fab${u.Fabricator} Gem${u['Gem Cutter']}`;
     }
 
+    function unitLabel(u) { return u >= 1e12 ? 'T/min' : u >= 1e9 ? 'B/min' : u >= 1e6 ? 'M/min' : 'k/min'; }
+    function updateAdvIncomeUI() {
+      document.getElementById('adv-income-val').value = String(savedState.incomeVal);
+      document.getElementById('adv-income-preview').textContent = `$${savedState.incomeVal} ${unitLabel(savedState.incomeUnit)}`;
+      document.querySelectorAll('.adv-unit-btn').forEach(b => {
+        const active = Number(b.dataset.advUnit) === Number(savedState.incomeUnit);
+        b.className = `adv-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]'}`;
+      });
+    }
+    let obSelectedUnit = 1e6;
+    function updateObIncomeUI() {
+      const v = Number(document.getElementById('ob-income-val').value) || 10;
+      document.getElementById('ob-income-preview').textContent = `$${v} ${unitLabel(obSelectedUnit)}`;
+      document.querySelectorAll('.ob-unit-btn').forEach(b => {
+        const active = Number(b.dataset.obUnit) === Number(obSelectedUnit);
+        b.className = `ob-unit-btn px-2 h-8 rounded-md border font-mono font-bold text-xs transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]'}`;
+      });
+    }
+
     // =========================================================================
     // HOME RENDER
     // =========================================================================
     function renderHome() {
       updateTopMkPill();
-      document.getElementById('adv-income-val').value = String(savedState.incomeVal);
-      document.getElementById('adv-income-unit').value = String(savedState.incomeUnit);
+      updateAdvIncomeUI();
       document.getElementById('adv-max-gen').value = savedState.advMaxGen;
       document.getElementById('own-moon').value = String(savedState.ownRare.Moon || 0);
       document.getElementById('own-sun').value = String(savedState.ownRare.Sun || 0);
@@ -2934,7 +2979,8 @@
 
     function openWelcomeModal() {
       document.getElementById('ob-income-val').value = String(savedState.incomeVal);
-      document.getElementById('ob-income-unit').value = String(savedState.incomeUnit);
+      obSelectedUnit = Number(savedState.incomeUnit) || 1e6;
+      updateObIncomeUI();
       document.getElementById('ob-max-gen').value = savedState.advMaxGen;
       document.getElementById('ob-own-moon').value = String(savedState.ownRare.Moon || 0);
       document.getElementById('ob-own-sun').value = String(savedState.ownRare.Sun || 0);
@@ -2945,7 +2991,7 @@
     }
     function saveAndCloseWelcome() {
       savedState.incomeVal = Math.max(1, Number(document.getElementById('ob-income-val').value) || 10);
-      savedState.incomeUnit = Number(document.getElementById('ob-income-unit').value) || 1e6;
+      savedState.incomeUnit = Number(obSelectedUnit) || 1e6;
       savedState.advMaxGen = document.getElementById('ob-max-gen').value || 'Netherite';
       savedState.ownRare = {
         Moon: Math.max(0, Math.floor(Number(document.getElementById('ob-own-moon').value) || 0)),
@@ -2998,10 +3044,13 @@
     document.getElementById('mk-modal').addEventListener('click', (e) => { if (e.target.id === 'mk-modal') closeMkModal(); });
 
     // Onboarding modal events
+    document.getElementById('ob-income-val').addEventListener('input', updateObIncomeUI);
+    document.querySelectorAll('.ob-unit-btn').forEach(b => b.addEventListener('click', () => { obSelectedUnit = Number(b.dataset.obUnit) || 1e6; updateObIncomeUI(); }));
     document.querySelectorAll('.ob-inc-btn').forEach(b => b.addEventListener('click', () => {
       const [v, u] = b.dataset.obInc.split(',');
       document.getElementById('ob-income-val').value = v;
-      document.getElementById('ob-income-unit').value = u;
+      obSelectedUnit = Number(u) || 1e6;
+      updateObIncomeUI();
     }));
     document.querySelectorAll('.ob-preset-btn').forEach(b => b.addEventListener('click', () => {
       const key = b.dataset.obPreset;
@@ -3012,7 +3061,7 @@
       }
     }));
     document.getElementById('ob-auto-btn').addEventListener('click', () => {
-      const inc = (Number(document.getElementById('ob-income-val').value) || 10) * (Number(document.getElementById('ob-income-unit').value) || 1e6);
+      const inc = (Number(document.getElementById('ob-income-val').value) || 10) * (Number(obSelectedUnit) || 1e6);
       autoEstimateMkFromIncome(inc);
       renderWelcomeMkGrid();
     });
@@ -3040,7 +3089,7 @@
 
     // Home Advisor
     document.getElementById('adv-income-val').addEventListener('input', e => { if (Number(e.target.value) > 0) { savedState.incomeVal = Number(e.target.value); persist(); renderHome(); } });
-    document.getElementById('adv-income-unit').addEventListener('change', e => { savedState.incomeUnit = Number(e.target.value) || 1e9; persist(); renderHome(); });
+    document.querySelectorAll('.adv-unit-btn').forEach(b => b.addEventListener('click', () => { savedState.incomeUnit = Number(b.dataset.advUnit) || 1e6; persist(); renderHome(); }));
     document.querySelectorAll('.adv-inc-btn').forEach(b => b.addEventListener('click', () => { const [v, u] = b.dataset.advInc.split(','); savedState.incomeVal = Number(v); savedState.incomeUnit = Number(u); persist(); renderHome(); }));
     document.getElementById('adv-max-gen').addEventListener('change', e => { savedState.advMaxGen = e.target.value; persist(); renderHome(); });
     ['Moon','Sun','Void','Galaxy'].forEach(k => document.getElementById('own-' + k.toLowerCase()).addEventListener('input', e => { savedState.ownRare[k] = Math.max(0, Math.floor(Number(e.target.value) || 0)); persist(); renderHome(); }));
