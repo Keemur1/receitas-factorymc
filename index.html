@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Central de Receitas — Fábrica Minecraft (Offline)</title>
+  <title>Central de Receitas — Fábrica Minecraft</title>
   <style>
     :root {
       --background: #0f1117;
@@ -418,6 +418,9 @@
   
   
   
+  
+    .border-2 { border-width: 2px; }
+    .min-w-0 { min-width: 0px; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -465,18 +468,20 @@
           <div class="space-y-2">
             <div class="font-bold text-[var(--foreground)]">1. Quanto você ganha hoje?</div>
             <div class="flex items-center gap-1.5">
-              <input id="adv-income-val" type="number" min="1" step="10" value="500" class="w-16 h-8 rounded-md bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <input id="adv-income-val" type="number" min="1" step="10" value="10" class="w-16 h-8 rounded-md bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
               <select id="adv-income-unit" class="h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]">
-                <option value="1e6">M/min</option>
-                <option value="1e9" selected>B/min</option>
+                <option value="1e3">k/min</option>
+                <option value="1e6" selected>M/min</option>
+                <option value="1e9">B/min</option>
                 <option value="1e12">T/min</option>
               </select>
             </div>
             <div class="flex flex-wrap gap-1">
+              <button data-adv-inc="1,1e6" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">1M</button>
+              <button data-adv-inc="100,1e6" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100M</button>
               <button data-adv-inc="100,1e9" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100B</button>
               <button data-adv-inc="500,1e9" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500B</button>
               <button data-adv-inc="1,1e12" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">1T</button>
-              <button data-adv-inc="10,1e12" class="adv-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">10T</button>
             </div>
           </div>
 
@@ -484,12 +489,16 @@
           <div class="space-y-2">
             <div class="font-bold text-[var(--foreground)]">2. Geradores que você compra fácil</div>
             <select id="adv-max-gen" class="w-full h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-semibold text-[var(--foreground)]">
+              <option value="Coal">Até Coal ($25)</option>
+              <option value="Iron">Até Iron ($2,5k)</option>
+              <option value="Gold">Até Gold ($500k)</option>
+              <option value="Quartz">Até Quartz ($5M)</option>
               <option value="Diamond">Até Diamond ($30M)</option>
-              <option value="Netherite">Até Netherite ($150M)</option>
+              <option value="Netherite" selected>Até Netherite ($150M)</option>
               <option value="Emerald">Até Emerald ($700M)</option>
               <option value="Amethyst">Até Amethyst ($3,5B)</option>
               <option value="Echo">Até Echo ($18B)</option>
-              <option value="Star" selected>Até Star ($100B)</option>
+              <option value="Star">Até Star ($100B)</option>
               <option value="Moon">Até Moon ($600B)</option>
               <option value="Sun">Até Sun ($3T)</option>
               <option value="Void">Até Void ($15T)</option>
@@ -497,9 +506,9 @@
             </select>
             <div class="flex flex-wrap items-center gap-2 text-[var(--muted-foreground)]">
               <span>Raros que já tenho:</span>
-              <label class="flex items-center gap-1 text-[var(--foreground)]">Moon <input id="own-moon" type="number" min="0" max="99" value="5" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
-              <label class="flex items-center gap-1 text-[var(--foreground)]">Sun <input id="own-sun" type="number" min="0" max="99" value="5" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
-              <label class="flex items-center gap-1 text-[var(--foreground)]">Void <input id="own-void" type="number" min="0" max="99" value="1" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
+              <label class="flex items-center gap-1 text-[var(--foreground)]">Moon <input id="own-moon" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
+              <label class="flex items-center gap-1 text-[var(--foreground)]">Sun <input id="own-sun" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
+              <label class="flex items-center gap-1 text-[var(--foreground)]">Void <input id="own-void" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
               <label class="flex items-center gap-1 text-[var(--foreground)]">Gal <input id="own-galaxy" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
             </div>
           </div>
@@ -747,17 +756,112 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: FIRST-VISIT ONBOARDING ==================== -->
+  <div id="welcome-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" style="background: rgba(0, 0, 0, 0.72);">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-lg overflow-hidden" style="border-top: 3px solid var(--success);">
+      <div class="px-4 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">👋 Bem-vindo à Central de Receitas!</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Informe seu ganho atual e os níveis das suas máquinas — isso fica salvo só no seu navegador e personaliza todas as farms pra você.</p>
+        </div>
+        <button id="welcome-skip-btn" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">
+          Pular (começar Mk 1)
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <!-- Step 1 & 2: Money + Generators -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2 text-xs">
+            <div class="font-bold text-[var(--foreground)]">1. Quanto você ganha por minuto hoje?</div>
+            <div class="flex items-center gap-1.5">
+              <input id="ob-income-val" type="number" min="1" step="10" value="10" class="w-16 h-8 rounded-md bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <select id="ob-income-unit" class="h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]">
+                <option value="1e3">k/min</option>
+                <option value="1e6" selected>M/min</option>
+                <option value="1e9">B/min</option>
+                <option value="1e12">T/min</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-ob-inc="100,1e3" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">100k</button>
+              <button type="button" data-ob-inc="10,1e6" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">10M</button>
+              <button type="button" data-ob-inc="500,1e6" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500M</button>
+              <button type="button" data-ob-inc="50,1e9" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">50B</button>
+              <button type="button" data-ob-inc="500,1e9" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">500B</button>
+              <button type="button" data-ob-inc="2,1e12" class="ob-inc-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] font-mono hover:bg-[var(--secondary)]">2T</button>
+            </div>
+          </div>
+
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 space-y-2 text-xs">
+            <div class="font-bold text-[var(--foreground)]">2. Qual gerador mais caro você compra fácil?</div>
+            <select id="ob-max-gen" class="w-full h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-semibold text-[var(--foreground)]">
+              <option value="Coal">Até Coal ($25)</option>
+              <option value="Iron">Até Iron ($2,5k)</option>
+              <option value="Gold">Até Gold ($500k)</option>
+              <option value="Quartz">Até Quartz ($5M)</option>
+              <option value="Diamond">Até Diamond ($30M)</option>
+              <option value="Netherite" selected>Até Netherite ($150M)</option>
+              <option value="Emerald">Até Emerald ($700M)</option>
+              <option value="Amethyst">Até Amethyst ($3,5B)</option>
+              <option value="Echo">Até Echo ($18B)</option>
+              <option value="Star">Até Star ($100B)</option>
+              <option value="Moon">Até Moon ($600B)</option>
+              <option value="Sun">Até Sun ($3T)</option>
+              <option value="Void">Até Void ($15T)</option>
+              <option value="Galaxy">Até Galaxy</option>
+            </select>
+            <div class="flex flex-wrap items-center gap-2 text-[var(--muted-foreground)]">
+              <span>Tem raros guardados?</span>
+              <label class="flex items-center gap-1 text-[var(--foreground)]">Moon <input id="ob-own-moon" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
+              <label class="flex items-center gap-1 text-[var(--foreground)]">Sun <input id="ob-own-sun" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
+              <label class="flex items-center gap-1 text-[var(--foreground)]">Void <input id="ob-own-void" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
+              <label class="flex items-center gap-1 text-[var(--foreground)]">Gal <input id="ob-own-galaxy" type="number" min="0" max="99" value="0" class="w-10 h-6 rounded bg-[var(--card)] border border-[var(--border)] text-center font-mono font-bold" /></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Machine & Seller Mk Levels -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="font-bold text-[var(--foreground)]">3. Nível (Mk) do seu Seller e das suas máquinas:</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="ob-auto-btn" class="px-2.5 py-1.5 rounded-md font-bold bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/30 hover:opacity-90">🤖 Estimar pelo meu $/min</button>
+              <button type="button" data-ob-preset="mk1" class="ob-preset-btn px-2 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">🌱 Tudo Mk 1</button>
+              <button type="button" data-ob-preset="mid" class="ob-preset-btn px-2 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">⚙️ Mid-Game</button>
+              <button type="button" data-ob-preset="advanced" class="ob-preset-btn px-2 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">🔥 Avançado</button>
+              <button type="button" data-ob-preset="max" class="ob-preset-btn px-2 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">👑 Tudo Mk 8</button>
+            </div>
+          </div>
+          <div id="ob-mk-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t border-[var(--border)] bg-[var(--background)]/60 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-[var(--muted-foreground)]">Você pode mudar qualquer nível depois no botão <strong>⚙️ Meus Níveis (Mk)</strong> no topo.</span>
+        <button id="welcome-save-btn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--success)] text-[var(--primary-foreground)] hover:opacity-90">
+          ✅ Salvar meu perfil e entrar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: MEUS NÍVEIS (MK 1 → MK 8) ==================== -->
   <div id="mk-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" style="background: rgba(0, 0, 0, 0.65);">
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-lg overflow-hidden">
       <div class="px-4 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold">⚙️ Meus Níveis de Máquinas e Seller (Mk 1 → Mk 8)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Salvo automaticamente — atualiza todas as receitas, esboços e lucros na hora.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">Salvo automaticamente no seu navegador — atualiza todas as receitas, esboços e lucros na hora.</p>
         </div>
-        <button id="close-mk-modal-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
-          Pronto ✓
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="reopen-welcome-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">
+            🔄 Reconfigurar perfil
+          </button>
+          <button id="close-mk-modal-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+            Pronto ✓
+          </button>
+        </div>
       </div>
 
       <div class="p-4 overflow-y-auto space-y-4">
@@ -765,12 +869,13 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[var(--muted-foreground)] font-medium">Atalhos:</span>
-            <button data-preset="userNow" class="preset-btn px-2.5 py-1.5 rounded-md font-semibold border border-[var(--primary)] bg-[var(--primary)]/15 text-[var(--primary)]">Meu Setup (As7/Fab7/Gem6/Resto8)</button>
-            <button data-preset="mk1" class="preset-btn px-2.5 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">Tudo Mk 1</button>
-            <button data-preset="max" class="preset-btn px-2.5 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">Tudo Mk 8</button>
+            <button data-preset="mk1" class="preset-btn px-2.5 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">🌱 Tudo Mk 1</button>
+            <button data-preset="mid" class="preset-btn px-2.5 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">⚙️ Mid-Game</button>
+            <button data-preset="advanced" class="preset-btn px-2.5 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">🔥 Avançado (As7/Fab7/Gem6)</button>
+            <button data-preset="max" class="preset-btn px-2.5 py-1.5 rounded-md font-semibold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)]">👑 Tudo Mk 8</button>
           </div>
           <button id="modal-auto-budget-btn" type="button" class="px-2.5 py-1.5 rounded-md font-bold bg-[var(--success)]/15 text-[var(--success)] border border-[var(--success)]/30 hover:opacity-90">
-            Ajustar pro meu ganho (≤ 5 min)
+            🤖 Ajustar pro meu ganho (≤ 5 min)
           </button>
         </div>
 
@@ -869,10 +974,12 @@
     };
 
     const UPGRADE_PRESETS = {
-      userNow: { 'Crusher': 8, 'Smelter': 8, 'Press': 8, 'Wire Mill': 8, 'Mixer': 8, 'Alloy Furnace': 8, 'Assembler': 7, 'Charger': 8, 'Fabricator': 7, 'Freezer': 8, 'Gem Cutter': 6, 'Mega Builder': 3, 'Particle Collider': 1 },
-      mk1:     Object.fromEntries(Object.keys(MACHINE_COSTS).map(k => [k, 1])),
-      max:     Object.fromEntries(Object.keys(MACHINE_COSTS).map(k => [k, 8])),
+      mk1:      Object.fromEntries(Object.keys(MACHINE_COSTS).map(k => [k, 1])),
+      mid:      { 'Crusher': 6, 'Smelter': 6, 'Press': 5, 'Wire Mill': 5, 'Mixer': 5, 'Alloy Furnace': 5, 'Assembler': 4, 'Charger': 4, 'Fabricator': 3, 'Freezer': 3, 'Gem Cutter': 3, 'Mega Builder': 1, 'Particle Collider': 1 },
+      advanced: { 'Crusher': 8, 'Smelter': 8, 'Press': 8, 'Wire Mill': 8, 'Mixer': 8, 'Alloy Furnace': 8, 'Assembler': 7, 'Charger': 8, 'Fabricator': 7, 'Freezer': 8, 'Gem Cutter': 6, 'Mega Builder': 3, 'Particle Collider': 1 },
+      max:      Object.fromEntries(Object.keys(MACHINE_COSTS).map(k => [k, 8])),
     };
+    const PRESET_SELLER_MK = { mk1: 1, mid: 5, advanced: 8, max: 8 };
 
     // =========================================================================
     // HELPER: MICRO 1-LINE RECIPES
@@ -1242,7 +1349,7 @@
       {
         id: 'black_hole', name: 'Black Hole', category: 'small', effortLabel: '🟢 Pequena (16 blocos)',
         accent: 'var(--chart-4)', price: 23.1e6, priceLabel: '$23,1M',
-        summaryCard: 'Receita pequena de MAIOR valor ($23,1M base • 16 blocos • ZERO Gem Cutter!). Perfeita pro seu 1× Void + 1× Sun agora.',
+        summaryCard: 'Receita pequena de MAIOR valor ($23,1M base • 16 blocos • ZERO Gem Cutter!). Excelente para aproveitar 1× Void + 1× Sun.',
         maxGenTier: 'Void', genCount: 5, machCount: 11, totalBlocksBase: 16,
         tree: {
           width: 1272, height: 470, nodeW: 152, nodeH: 60, colX: [16, 196, 376, 556, 736, 916, 1096], bandRight: 196,
@@ -1290,7 +1397,7 @@
         versions: [
           {
             id: 'v1', name: '🟢 1× Void (3×8 • ZERO Esteiras!)', tag: '0 Splitters • 0 Esteiras • ZERO Mistura', profile: 'base',
-            desc: 'Perfeita pro seu 1× Void + 1× Sun agora! Todas as máquinas encaixam lado a lado — ZERO esteiras e 100% impossível de travar!',
+            desc: 'Perfeita para 1× Void + 1× Sun! Todas as máquinas encaixam lado a lado — ZERO esteiras e 100% impossível de travar!',
             rows: 3, cols: 8, rowNames: { 1: 'Z=1 (Star)', 2: 'Z=2 (Cobre→BH)', 3: 'Z=3 (Sun+Void)' },
             y1: [
               { x: 1, z: 1, label: 'Copper Gen', sub: 'Raw Copper', dir: '↓', kind: 'gen', branch: 'plasma' },
@@ -1313,7 +1420,7 @@
             y6: [],
             tips: [
               { title: 'ZERO Esteiras e ZERO Travamento!', text: 'Assembler (Redstone em cima + Plate na esquerda), Mixer (Bateria na esquerda + Sun em baixo) e Fabricator (Star em cima + Plasma na esquerda + Void em baixo)!' },
-              { title: 'Ideal pro seu 1× Void', text: 'Com Charger Mk8 + Fab Mk7 + Seller Mk8, seu 1× Void já faz 7,5 Black Holes/3s = $55B/min em 16 blocos!' },
+              { title: 'Ideal com 1× Void', text: 'Com apenas 1× Void Generator e 16 blocos (0 esteiras), já multiplica muito o valor do Void Shard!' },
               { title: 'ZERO Gem Cutter!', text: 'Usa só máquinas fáceis de upar — monta em 1 minuto!' },
             ],
           },
@@ -1491,8 +1598,8 @@
           { machine: 'Crusher', output: 'Moon Dust', recipe: 'Moon Rock → Moon Dust' },
           { machine: 'Smelter', output: 'Moon Glass', recipe: 'Moon Dust → Moon Glass' },
         ],
-        summaryCard: 'Jogada instantânea pros seus 5 Moon Generators: 1 Crusher Mk8 + 1 Smelter Mk8 multiplicam por 9× → $19,3B/min em 2 máquinas!',
-        note: 'Jogue os 5 Moon Generators juntos na mesma esteira antes do Crusher Mk 8!',
+        summaryCard: 'Jogada instantânea para aproveitar Moon Generators: 1 Crusher + 1 Smelter multiplicam o valor em apenas 2 máquinas!',
+        note: 'Você pode juntar vários Moon Generators na mesma esteira antes do Crusher!',
       }),
 
       // 6. FROZEN SUN ($1.84M)
@@ -1501,7 +1608,7 @@
         genKey: 'Sun', genOutput: 'Sun Shard',
         steps: [{ machine: 'Freezer', output: 'Frozen Sun', recipe: 'Sun Shard → Frozen Sun' }],
         summaryCard: '2 blocos (Sun Gen → Freezer). Bom provisório pros Sun sobrando, ou use no Fusion Reactor / Black Hole.',
-        note: '1 Freezer Mk 8 aguenta todos os seus 5 Sun Generators juntos!',
+        note: '1 Freezer upado aguenta vários Sun Generators juntos na mesma esteira!',
       }),
 
       // 7. CHARGED VOID ($4.62M)
@@ -1525,7 +1632,7 @@
       {
         id: 'fusion_reactor', name: 'Fusion Reactor', category: 'medium', effortLabel: '🟡 Média (27 blocos)',
         accent: 'var(--chart-2)', price: 9.24e6, priceLabel: '$9,24M',
-        summaryCard: 'Zero Gem Cutter, aproveita seus 4× Sun Generators sobrando e já usa Splitter ($300) na bateria para cortar máquinas pela metade!',
+        summaryCard: 'Zero Gem Cutter, excelente para aproveitar Sun Generators sobrando e já usa Splitter ($300) na bateria para cortar máquinas pela metade!',
         maxGenTier: 'Sun', genCount: 8, machCount: 19, totalBlocksBase: 27,
         tree: {
           width: 1272, height: 670, nodeW: 152, nodeH: 58, colX: [16, 196, 376, 556, 736, 916, 1096], bandRight: 196,
@@ -1619,7 +1726,7 @@
             y6: [],
             tips: [
               { title: 'ZERO Esteiras Misturadas!', text: 'Splitter (7,3) só divide Charged Battery: → entra na ESQUERDA do Fabricator (8,3) e ↓ entra no TOPO do Mixer (7,4)! Core entra no TOPO e Plasma por BAIXO do Fabricator!' },
-              { title: 'Ideal pros seus 4 Sun sobrando', text: 'Coloque seus 4 Sun Generators extras entrando na esteira antes do Freezer (6,5)!' },
+              { title: 'Fácil de escalar com Sun extras', text: 'Coloque Sun Generators extras entrando na esteira antes do Freezer (6,5) conforme for upando o Freezer!' },
               { title: 'Peça da Time Machine', text: 'Já fica pronto e 100% anti-travamento!' },
             ],
           },
@@ -1927,7 +2034,7 @@
           ],
           edges: [['mb1','mb_fin'],['mb2','mb_fin'],['mb3','mb_fin'],['mb4','mb_fin']],
         },
-        chrono: [{ step: 'Aviso', title: 'Só construa para o Pocket Universe', color: 'var(--chart-1)', desc: 'Para lucrar, seus 5 Moon em Moon Glass (2 máquinas) são muito melhores.', items: ['Robot + Rocket + Moon Glass + Space Suit → Mega Builder.'] }],
+        chrono: [{ step: 'Aviso', title: 'Só construa para o Pocket Universe', color: 'var(--chart-1)', desc: 'Para lucrar com Moon, Moon Glass (2 máquinas) rende muito melhor por bloco.', items: ['Robot + Rocket + Moon Glass + Space Suit → Mega Builder.'] }],
         versions: [{
           id: 'v1', name: 'Mapa Modular (3 Lados no Mega Builder)', tag: '39 ger. • ~76 máq.', profile: 'base', desc: 'Entre pelos 3 lados livres do Mega Builder — nunca misture todas as 4 peças numa esteira só!',
           rows: 3, cols: 2, rowNames: { 1: 'Rocket (Topo)', 2: 'Robot+Moon→MB', 3: 'Space S. (Baixo)' },
@@ -2000,26 +2107,33 @@
     ];
 
     // =========================================================================
-    // STATE & PERSISTENCE
+    // STATE & PERSISTENCE (UNIVERSAL — PERSONALIZED PER VISITOR VIA ONBOARDING!)
     // =========================================================================
-    const STORAGE_KEY = 'mc_factory_hub_v5';
-    let savedState = {
+    const STORAGE_KEY = 'mc_factory_hub_v6';
+    const DEFAULT_STATE = {
+      onboarded: false,
       built: {}, bought: {},
-      upgrades: { ...UPGRADE_PRESETS.userNow },
-      sellerMk: 8,
-      incomeVal: 500, incomeUnit: 1e9,
-      advMaxGen: 'Star', advCat: 'all',
-      ownRare: { Moon: 5, Sun: 5, Void: 1, Galaxy: 0 },
+      upgrades: { ...UPGRADE_PRESETS.mk1 },
+      sellerMk: 1,
+      incomeVal: 10, incomeUnit: 1e6,
+      advMaxGen: 'Netherite', advCat: 'all',
+      ownRare: { Moon: 0, Sun: 0, Void: 0, Galaxy: 0 },
+    };
+    let savedState = {
+      ...DEFAULT_STATE,
+      upgrades: { ...DEFAULT_STATE.upgrades },
+      ownRare: { ...DEFAULT_STATE.ownRare },
     };
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mc_factory_hub_v4');
+      const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
         savedState = {
           ...savedState, ...p,
-          upgrades: { ...UPGRADE_PRESETS.userNow, ...(p.upgrades || {}) },
-          ownRare: { Moon: 5, Sun: 5, Void: 1, Galaxy: 0, ...(p.ownRare || {}) },
-          sellerMk: Number(p.sellerMk) || 8,
+          upgrades: { ...UPGRADE_PRESETS.mk1, ...(p.upgrades || {}) },
+          ownRare: { Moon: 0, Sun: 0, Void: 0, Galaxy: 0, ...(p.ownRare || {}) },
+          sellerMk: Math.max(1, Math.min(8, Number(p.sellerMk) || 1)),
+          onboarded: Boolean(p.onboarded),
         };
       }
     } catch (_) {}
@@ -2029,8 +2143,8 @@
     function setBuiltSet(id, s) { savedState.built[id] = [...s]; persist(); }
     function getBoughtSet(id) { if (!savedState.bought[id]) savedState.bought[id] = []; return new Set(savedState.bought[id]); }
     function setBoughtSet(id, s) { savedState.bought[id] = [...s]; persist(); }
-    function getIncomePerMin() { return Math.max(1, (Number(savedState.incomeVal) || 500) * (Number(savedState.incomeUnit) || 1e9)); }
-    function getSellerTier() { return SELLER_TIERS[Math.max(0, Math.min(7, (Number(savedState.sellerMk) || 8) - 1))]; }
+    function getIncomePerMin() { return Math.max(1, (Number(savedState.incomeVal) || 10) * (Number(savedState.incomeUnit) || 1e6)); }
+    function getSellerTier() { return SELLER_TIERS[Math.max(0, Math.min(7, (Number(savedState.sellerMk) || 1) - 1))]; }
     function getSellMult() { return getSellerTier().mult; }
 
     function getNodeMachineType(node) {
@@ -2770,6 +2884,80 @@
       document.querySelectorAll('[data-m-inc]').forEach(b => b.addEventListener('click', () => { savedState.upgrades[b.dataset.mInc] = Math.min(8, (savedState.upgrades[b.dataset.mInc] || 1) + 1); persist(); onMkChanged(); }));
     }
 
+    function autoEstimateMkFromIncome(inc) {
+      const cap = Math.max(1, inc) * 5;
+      let bestSel = 1;
+      for (let i = 1; i < SELLER_TIERS.length; i++) if (SELLER_TIERS[i].cost <= cap) bestSel = i + 1;
+      savedState.sellerMk = bestSel;
+      for (const [mt, costs] of Object.entries(MACHINE_COSTS)) {
+        let best = 1; for (let i = 1; i < costs.length; i++) if (costs[i] <= cap) best = i + 1;
+        savedState.upgrades[mt] = best;
+      }
+    }
+
+    // ---------- FIRST-VISIT ONBOARDING MODAL ----------
+    function renderWelcomeMkGrid() {
+      const sel = getSellerTier();
+      const sellerCard = `
+        <div class="rounded-lg border-2 border-[var(--success)]/40 bg-[var(--success)]/10 p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[var(--success)] truncate">Seller (Venda)</div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">${sel.mult}× valor</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" id="ob-sel-dec" class="w-7 h-7 rounded bg-[var(--secondary)] font-bold">−</button>
+            <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-xs font-bold">Mk ${savedState.sellerMk}</span>
+            <button type="button" id="ob-sel-inc" class="w-7 h-7 rounded bg-[var(--secondary)] font-bold">+</button>
+          </div>
+        </div>
+      `;
+      const machCards = Object.keys(MACHINE_COSTS).map(mt => {
+        const mk = savedState.upgrades[mt] || 1;
+        return `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold truncate">${mt}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-ob-dec="${mt}" class="w-7 h-7 rounded bg-[var(--secondary)] font-bold">−</button>
+              <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] font-mono text-xs font-bold">Mk ${mk}</span>
+              <button type="button" data-ob-inc="${mt}" class="w-7 h-7 rounded bg-[var(--secondary)] font-bold">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('ob-mk-grid').innerHTML = sellerCard + machCards;
+      document.getElementById('ob-sel-dec').addEventListener('click', () => { savedState.sellerMk = Math.max(1, savedState.sellerMk - 1); renderWelcomeMkGrid(); });
+      document.getElementById('ob-sel-inc').addEventListener('click', () => { savedState.sellerMk = Math.min(8, savedState.sellerMk + 1); renderWelcomeMkGrid(); });
+      document.querySelectorAll('[data-ob-dec]').forEach(b => b.addEventListener('click', () => { savedState.upgrades[b.dataset.obDec] = Math.max(1, (savedState.upgrades[b.dataset.obDec] || 1) - 1); renderWelcomeMkGrid(); }));
+      document.querySelectorAll('[data-ob-inc]').forEach(b => b.addEventListener('click', () => { savedState.upgrades[b.dataset.obInc] = Math.min(8, (savedState.upgrades[b.dataset.obInc] || 1) + 1); renderWelcomeMkGrid(); }));
+    }
+
+    function openWelcomeModal() {
+      document.getElementById('ob-income-val').value = String(savedState.incomeVal);
+      document.getElementById('ob-income-unit').value = String(savedState.incomeUnit);
+      document.getElementById('ob-max-gen').value = savedState.advMaxGen;
+      document.getElementById('ob-own-moon').value = String(savedState.ownRare.Moon || 0);
+      document.getElementById('ob-own-sun').value = String(savedState.ownRare.Sun || 0);
+      document.getElementById('ob-own-void').value = String(savedState.ownRare.Void || 0);
+      document.getElementById('ob-own-galaxy').value = String(savedState.ownRare.Galaxy || 0);
+      renderWelcomeMkGrid();
+      document.getElementById('welcome-modal').classList.remove('hidden');
+    }
+    function saveAndCloseWelcome() {
+      savedState.incomeVal = Math.max(1, Number(document.getElementById('ob-income-val').value) || 10);
+      savedState.incomeUnit = Number(document.getElementById('ob-income-unit').value) || 1e6;
+      savedState.advMaxGen = document.getElementById('ob-max-gen').value || 'Netherite';
+      savedState.ownRare = {
+        Moon: Math.max(0, Math.floor(Number(document.getElementById('ob-own-moon').value) || 0)),
+        Sun: Math.max(0, Math.floor(Number(document.getElementById('ob-own-sun').value) || 0)),
+        Void: Math.max(0, Math.floor(Number(document.getElementById('ob-own-void').value) || 0)),
+        Galaxy: Math.max(0, Math.floor(Number(document.getElementById('ob-own-galaxy').value) || 0)),
+      };
+      savedState.onboarded = true;
+      persist();
+      document.getElementById('welcome-modal').classList.add('hidden');
+      onMkChanged();
+    }
+
     function onMkChanged() {
       renderMkModal();
       updateTopMkPill();
@@ -2805,18 +2993,47 @@
     document.getElementById('detail-open-mk-btn').addEventListener('click', openMkModal);
     document.getElementById('shop-open-mk-btn').addEventListener('click', openMkModal);
     document.getElementById('close-mk-modal-btn').addEventListener('click', closeMkModal);
+    document.getElementById('reopen-welcome-btn').addEventListener('click', () => { closeMkModal(); openWelcomeModal(); });
     document.getElementById('mk-modal').addEventListener('click', (e) => { if (e.target.id === 'mk-modal') closeMkModal(); });
 
+    // Onboarding modal events
+    document.querySelectorAll('.ob-inc-btn').forEach(b => b.addEventListener('click', () => {
+      const [v, u] = b.dataset.obInc.split(',');
+      document.getElementById('ob-income-val').value = v;
+      document.getElementById('ob-income-unit').value = u;
+    }));
+    document.querySelectorAll('.ob-preset-btn').forEach(b => b.addEventListener('click', () => {
+      const key = b.dataset.obPreset;
+      if (UPGRADE_PRESETS[key]) {
+        savedState.upgrades = { ...UPGRADE_PRESETS[key] };
+        if (PRESET_SELLER_MK[key]) savedState.sellerMk = PRESET_SELLER_MK[key];
+        renderWelcomeMkGrid();
+      }
+    }));
+    document.getElementById('ob-auto-btn').addEventListener('click', () => {
+      const inc = (Number(document.getElementById('ob-income-val').value) || 10) * (Number(document.getElementById('ob-income-unit').value) || 1e6);
+      autoEstimateMkFromIncome(inc);
+      renderWelcomeMkGrid();
+    });
+    document.getElementById('welcome-save-btn').addEventListener('click', saveAndCloseWelcome);
+    document.getElementById('welcome-skip-btn').addEventListener('click', () => {
+      savedState.onboarded = true;
+      persist();
+      document.getElementById('welcome-modal').classList.add('hidden');
+      onMkChanged();
+    });
+
     document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
-      const p = UPGRADE_PRESETS[b.dataset.preset];
-      if (p) { savedState.upgrades = { ...p }; persist(); onMkChanged(); }
+      const key = b.dataset.preset;
+      const p = UPGRADE_PRESETS[key];
+      if (p) {
+        savedState.upgrades = { ...p };
+        if (PRESET_SELLER_MK[key]) savedState.sellerMk = PRESET_SELLER_MK[key];
+        persist(); onMkChanged();
+      }
     }));
     document.getElementById('modal-auto-budget-btn').addEventListener('click', () => {
-      const cap = getIncomePerMin() * 5;
-      for (const [mt, costs] of Object.entries(MACHINE_COSTS)) {
-        let best = 1; for (let i = 1; i < costs.length; i++) if (costs[i] <= cap) best = i + 1;
-        savedState.upgrades[mt] = best;
-      }
+      autoEstimateMkFromIncome(getIncomePerMin());
       persist(); onMkChanged();
     });
 
@@ -2855,6 +3072,7 @@
 
     // ---------- BOOT ----------
     renderHome();
+    if (!savedState.onboarded) openWelcomeModal();
   </script>
   <script>
     (function() {
