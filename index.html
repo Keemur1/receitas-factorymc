@@ -415,6 +415,8 @@
       .sm\:flex-row { flex-direction: row; }
       .sm\:items-center { align-items: center; }
     }
+  
+  
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -619,11 +621,15 @@
 
           <!-- Legend -->
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
-            <span><strong class="text-[var(--foreground)]">Setas (→ ↓ ↑ ←)</strong> = direção de saída</span>
+            <span><strong class="text-[var(--success)]">✅ 100% Anti-Travamento:</strong> cada material entra por um <strong>lado separado</strong> da máquina (ZERO esteira misturada!)</span>
             <span>•</span>
-            <span><strong style="color: var(--chart-1);">Dropper ⬇</strong> = joga de Y=6 direto na <strong>Esteira</strong> da mesma coordenada (X, Z) em Y=1</span>
+            <span><strong class="text-[var(--foreground)]">Setas (→ ↓ ↑ ←)</strong> = saída</span>
             <span>•</span>
-            <span><strong class="text-[var(--primary)]">Splitter</strong> = divide igualmente pros lados marcados</span>
+            <span><strong style="color: var(--chart-1);">Dropper ⬇</strong> = cai de Y=6 na <strong>Esteira</strong> do mesmo (X, Z) em Y=1</span>
+            <span>•</span>
+            <span><strong class="text-[var(--primary)]">Splitter</strong> = divide 1 único material puro</span>
+            <span>•</span>
+            <span><strong style="color: var(--chart-2);">Lift ⬆</strong> = sobe item pro Y=6</span>
           </div>
 
           <!-- FLOOR 1: GROUND (Y=1) -->
@@ -915,64 +921,62 @@
     }
 
     // =========================================================================
-    // WARP CORE — EXACT 2-FLOOR BLOCK-BY-BLOCK BLUEPRINTS (V1: 0 SPLITTERS, V2: TURBO 1 SPLITTER!)
+    // WARP CORE — 100% ZERO-JAM 2-FLOOR BLUEPRINTS (ZERO MIXED BELTS!)
+    // Every Assembler (2 inputs) & Fabricator (3 inputs) gets EACH ingredient on its OWN dedicated side!
     // =========================================================================
-    const WARP_Y1_SHARED_BASE = [
-      // Z=1 (Emerald + Star — with REAL side belts for Droppers at (2,1) and (7,1)!)
+    const WARP_Y1_CORE_LEFT = [
+      // Z=1 (Emerald + Star — Dropper belts at (2,1) and (7,1); Cut Emerald enters TOP of Assem#3 (5,2))
       { x: 1, z: 1, label: 'Emerald Gen #1', sub: 'Emerald', dir: '→', kind: 'gen', branch: 'crown' },
-      { x: 2, z: 1, label: 'Esteira ⬇Em', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
+      { x: 2, z: 1, label: 'Esteira ⬇Em', sub: 'Só Emerald', dir: '→', kind: 'drop_belt', branch: 'belt' },
       { x: 3, z: 1, label: 'Gem Cutter', sub: 'Cut Emerald', dir: '→', kind: 'machine', branch: 'crown' },
-      { x: 4, z: 1, label: 'Esteira', sub: 'Leva Em.', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 5, z: 1, label: 'Esteira', sub: 'Desce p/ As3', dir: '↓', kind: 'belt', branch: 'belt' },
+      { x: 4, z: 1, label: 'Esteira', sub: 'Só Cut Em.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 5, z: 1, label: 'Esteira', sub: 'Topo Assem#3', dir: '↓', kind: 'belt', branch: 'belt' },
       { x: 6, z: 1, label: 'Star Gen #1', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
-      { x: 7, z: 1, label: 'Esteira ⬇Star', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
+      { x: 7, z: 1, label: 'Esteira ⬇Star', sub: 'Só Star', dir: '→', kind: 'drop_belt', branch: 'belt' },
       { x: 8, z: 1, label: 'Crusher', sub: 'Star Dust', dir: '→', kind: 'machine', branch: 'star' },
-      { x: 9, z: 1, label: 'Smelter', sub: 'Star Crystal', dir: '→', kind: 'machine', branch: 'star' },
-      { x: 10, z: 1, label: 'Esteira', sub: 'Desce p/ WC', dir: '↓', kind: 'belt', branch: 'belt' },
-      // Z=2 (Crown line -> WC junction)
+      // Z=2 (Crown line — Gold Plate enters LEFT of Assem#3 (5,2), Cut Emerald enters TOP!)
       { x: 1, z: 2, label: 'Gold Gen #1', sub: 'Raw Gold', dir: '→', kind: 'gen', branch: 'crown' },
       { x: 2, z: 2, label: 'Crusher', sub: 'Gold Dust', dir: '→', kind: 'machine', branch: 'crown' },
       { x: 3, z: 2, label: 'Smelter', sub: 'Gold Ingot', dir: '→', kind: 'machine', branch: 'crown' },
       { x: 4, z: 2, label: 'Press', sub: 'Gold Plate', dir: '→', kind: 'machine', branch: 'crown' },
-      { x: 5, z: 2, label: 'Esteira Junç.', sub: 'Plate + Em.', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 6, z: 2, label: 'Assembler #3', sub: 'Crown', dir: '→', kind: 'machine', branch: 'crown' },
-      { x: 7, z: 2, label: 'Esteira', sub: 'Leva Crown', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 8, z: 2, label: 'Esteira', sub: 'Leva Crown', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 9, z: 2, label: 'Esteira', sub: 'Leva Crown', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 10, z: 2, label: 'Esteira Junç.', sub: 'Star+Crn+Tel', dir: '→', kind: 'belt', branch: 'belt' },
-      // Z=3 (Teleporter top — with REAL side belts for Droppers at (5,3) and (7,3)!)
+      { x: 5, z: 2, label: 'Assembler #3', sub: 'Crown (2 lados)', dir: '→', kind: 'machine', branch: 'crown' },
+      { x: 6, z: 2, label: 'Esteira', sub: 'Só Crown', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 7, z: 2, label: 'Esteira', sub: 'Só Crown', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 8, z: 2, label: 'Esteira', sub: 'Só Crown', dir: '→', kind: 'belt', branch: 'belt' },
+      // Z=3 (Teleporter top — Gold Ingot enters TOP of Assem#1 (3,4), Diamond enters TOP of Assem#2 (5,4), Amethyst enters TOP of Fab#1 (8,4))
       { x: 1, z: 3, label: 'Gold Gen #2', sub: 'Raw Gold', dir: '→', kind: 'gen', branch: 'teleporter' },
       { x: 2, z: 3, label: 'Crusher', sub: 'Gold Dust', dir: '→', kind: 'machine', branch: 'teleporter' },
-      { x: 3, z: 3, label: 'Smelter', sub: 'Gold Ingot', dir: '↓', kind: 'machine', branch: 'teleporter' },
+      { x: 3, z: 3, label: 'Smelter', sub: 'Topo Assem#1', dir: '↓', kind: 'machine', branch: 'teleporter' },
       { x: 4, z: 3, label: 'Diamond Gen #1', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'teleporter' },
-      { x: 5, z: 3, label: 'Esteira ⬇Dia', sub: 'Recebe Y=6', dir: '↓', kind: 'drop_belt', branch: 'belt' },
+      { x: 5, z: 3, label: 'Esteira ⬇Dia', sub: 'Topo Assem#2', dir: '↓', kind: 'drop_belt', branch: 'belt' },
       { x: 6, z: 3, label: 'Amethyst #1', sub: 'Amethyst', dir: '→', kind: 'gen', branch: 'teleporter' },
-      { x: 7, z: 3, label: 'Esteira ⬇Am', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
-      { x: 8, z: 3, label: 'Gem Cutter', sub: 'Amethyst Pr.', dir: '↓', kind: 'machine', branch: 'teleporter' },
-      { x: 10, z: 3, label: 'Esteira', sub: 'Sobe Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
-      // Z=4 (Teleporter center)
-      { x: 3, z: 4, label: 'Esteira Junç.', sub: 'Gold + Scrap', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 4, z: 4, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '→', kind: 'machine', branch: 'teleporter' },
-      { x: 5, z: 4, label: 'Esteira Junç.', sub: 'Ing + Dia', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 6, z: 4, label: 'Assembler #2', sub: 'Neth. Core', dir: '→', kind: 'machine', branch: 'teleporter' },
-      { x: 7, z: 4, label: 'Esteira', sub: 'Leva Core', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 8, z: 4, label: 'Esteira Junç.', sub: '3 Peças Tel.', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 9, z: 4, label: 'Fabricator #1', sub: 'Teleporter', dir: '→', kind: 'machine', branch: 'teleporter' },
-      { x: 10, z: 4, label: 'Esteira', sub: 'Sobe Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
-      // Z=5 (Teleporter bottom — with REAL side belt for Dropper at (5,5)!)
+      { x: 7, z: 3, label: 'Esteira ⬇Am', sub: 'Só Amethyst', dir: '→', kind: 'drop_belt', branch: 'belt' },
+      { x: 8, z: 3, label: 'Gem Cutter', sub: 'Topo Fab#1', dir: '↓', kind: 'machine', branch: 'teleporter' },
+      // Z=4 (Teleporter center — ZERO mixed belts! Assem#1 gets Top+Bottom, Assem#2 gets Top+Left, Fab#1 gets Top+Left+Bottom!)
+      { x: 3, z: 4, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '→', kind: 'machine', branch: 'teleporter' },
+      { x: 4, z: 4, label: 'Esteira', sub: 'Só Neth. Ing.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 5, z: 4, label: 'Assembler #2', sub: 'Neth. Core', dir: '→', kind: 'machine', branch: 'teleporter' },
+      { x: 6, z: 4, label: 'Esteira', sub: 'Só Neth. Core', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 7, z: 4, label: 'Esteira', sub: 'Esq. Fab#1', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 8, z: 4, label: 'Fabricator #1', sub: 'Telep (3 lados)', dir: '→', kind: 'machine', branch: 'teleporter' },
+      // Z=5 (Teleporter bottom — Neth. Scrap enters BOTTOM of Assem#1 (3,4), Echo Pearl enters BOTTOM of Fab#1 (8,4))
       { x: 1, z: 5, label: 'Neth. Gen', sub: 'Anc. Debris', dir: '→', kind: 'gen', branch: 'teleporter' },
       { x: 2, z: 5, label: 'Crusher', sub: 'Debris Dust', dir: '→', kind: 'machine', branch: 'teleporter' },
-      { x: 3, z: 5, label: 'Smelter', sub: 'Neth. Scrap', dir: '↑', kind: 'machine', branch: 'teleporter' },
+      { x: 3, z: 5, label: 'Smelter', sub: 'Baixo Assem#1', dir: '↑', kind: 'machine', branch: 'teleporter' },
       { x: 4, z: 5, label: 'Echo Gen #1', sub: 'Echo Shard', dir: '→', kind: 'gen', branch: 'teleporter' },
-      { x: 5, z: 5, label: 'Esteira ⬇Echo', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
+      { x: 5, z: 5, label: 'Esteira ⬇Echo', sub: 'Só Echo', dir: '→', kind: 'drop_belt', branch: 'belt' },
       { x: 6, z: 5, label: 'Crusher', sub: 'Echo Dust', dir: '→', kind: 'machine', branch: 'teleporter' },
       { x: 7, z: 5, label: 'Smelter', sub: 'Echo Pearl', dir: '→', kind: 'machine', branch: 'teleporter' },
-      { x: 8, z: 5, label: 'Esteira', sub: 'Sobe Echo', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 8, z: 5, label: 'Esteira', sub: 'Baixo Fab#1', dir: '↑', kind: 'belt', branch: 'belt' },
     ];
 
+    // V1 COMPACT ZERO-JAM (5x9 — 0 Splitters, 0 Lifts, 0 Mixed Belts! Fab#2 gets Top=Star, Left=Crown, Bottom=Teleporter!)
     const WARP_V1_Y1 = [
-      ...WARP_Y1_SHARED_BASE,
-      { x: 11, z: 2, label: 'Fabricator #2', sub: 'Warp Core', dir: '→', kind: 'final', branch: 'final' },
+      ...WARP_Y1_CORE_LEFT,
+      { x: 9, z: 1, label: 'Smelter', sub: 'Topo Fab#2', dir: '↓', kind: 'machine', branch: 'star' },
+      { x: 9, z: 2, label: 'Fabricator #2', sub: 'Warp C (3 lad)', dir: '→', kind: 'final', branch: 'final' },
+      { x: 9, z: 3, label: 'Esteira', sub: 'Baixo Fab#2', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 9, z: 4, label: 'Esteira', sub: 'Só Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
     ];
     const WARP_V1_Y6 = [
       // Emerald (+2 -> Dropper at 2,1)
@@ -992,78 +996,101 @@
       { x: 7, z: 4, label: 'Amethyst #3', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'teleporter' },
     ];
 
+    // V2 TURBO 2x ZERO-JAM (5x13 — 3 PURE Splitters + 1 Lift/Dropper Crown Bridge + 2x Fab#2 + 2x Seller — ZERO MIXED BELTS!)
     const WARP_V2_Y1 = [
-      ...WARP_Y1_SHARED_BASE,
-      // THE SPLITTER + 3x FABRICATOR #2 RIGHT ON THE EXACT GRID!!
-      { x: 11, z: 1, label: 'Esteira', sub: 'Do Splitter', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 12, z: 1, label: 'Fabricator #2 A', sub: 'Warp Core', dir: '→', kind: 'final', branch: 'final' },
-      { x: 11, z: 2, label: 'Splitter', sub: 'Divide em 3', dir: '⇳→', kind: 'splitter', branch: 'splitter' },
-      { x: 12, z: 2, label: 'Fabricator #2 B', sub: 'Warp Core', dir: '→', kind: 'final', branch: 'final' },
-      { x: 11, z: 3, label: 'Esteira', sub: 'Do Splitter', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 12, z: 3, label: 'Fabricator #2 C', sub: 'Warp Core', dir: '→', kind: 'final', branch: 'final' },
+      ...WARP_Y1_CORE_LEFT,
+      // Star pure stream (Z=1 -> Splitter Star at (10,1) -> Top of Fab A (10,3) & Top of Fab B (12,3))
+      { x: 9, z: 1, label: 'Smelter', sub: 'Star Crystal', dir: '→', kind: 'machine', branch: 'star' },
+      { x: 10, z: 1, label: 'Splitter Star', sub: 'Só Star (↓→)', dir: '↓→', kind: 'splitter', branch: 'splitter' },
+      { x: 11, z: 1, label: 'Esteira', sub: 'Só Star', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 12, z: 1, label: 'Esteira', sub: 'Só Star', dir: '↓', kind: 'belt', branch: 'belt' },
+      // Crown pure bridge (Lift at (9,2) -> Y=6 -> Dropper onto (11,2) -> Splitter Crown at (11,3) -> Fab A Right & Fab B Left!)
+      { x: 9, z: 2, label: 'Lift ⬆', sub: 'Sobe Crown Y=6', dir: '⬆', kind: 'lift', branch: 'lift' },
+      { x: 10, z: 2, label: 'Esteira', sub: 'Topo Fab A', dir: '↓', kind: 'belt', branch: 'belt' },
+      { x: 11, z: 2, label: 'Esteira ⬇Crn', sub: 'Recebe Crown', dir: '↓', kind: 'drop_belt', branch: 'belt' },
+      { x: 12, z: 2, label: 'Esteira', sub: 'Topo Fab B', dir: '↓', kind: 'belt', branch: 'belt' },
+      // Z=3: Fab A (10,3), Splitter Crown (11,3), Fab B (12,3), Teleporter pure right-wrap (13,3)
+      { x: 9, z: 3, label: 'Esteira', sub: 'Esq. Fab A', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 10, z: 3, label: 'Fabricator #2 A', sub: 'Warp Core (↓)', dir: '↓', kind: 'final', branch: 'final' },
+      { x: 11, z: 3, label: 'Splitter Crown', sub: 'Só Crown (←→)', dir: '←→', kind: 'splitter', branch: 'splitter' },
+      { x: 12, z: 3, label: 'Fabricator #2 B', sub: 'Warp Core (↓)', dir: '↓', kind: 'final', branch: 'final' },
+      { x: 13, z: 3, label: 'Esteira', sub: 'Dir. Fab B', dir: '←', kind: 'belt', branch: 'belt' },
+      // Z=4: Splitter Teleporter (9,4) + Seller #1 (10,4) + Seller #2 (12,4) + Teleporter pure wrap (13,4)
+      { x: 9, z: 4, label: 'Splitter Tel.', sub: 'Só Tel (↑↓)', dir: '↑↓', kind: 'splitter', branch: 'splitter' },
+      { x: 10, z: 4, label: 'Seller #1', sub: 'Vende Fab A', dir: '$', kind: 'seller', branch: 'final' },
+      { x: 12, z: 4, label: 'Seller #2', sub: 'Vende Fab B', dir: '$', kind: 'seller', branch: 'final' },
+      { x: 13, z: 4, label: 'Esteira', sub: 'Só Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
+      // Z=5: Teleporter pure bottom belt around Sellers to Fab B Right
+      { x: 9, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 10, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 11, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 12, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 13, z: 5, label: 'Esteira', sub: 'Só Telep.', dir: '↑', kind: 'belt', branch: 'belt' },
     ];
     const WARP_V2_Y6 = [
-      // Emerald (+6 -> Dropper at 2,1)
+      // Emerald (+5 -> Dropper at 2,1)
       { x: 1, z: 1, label: 'Emerald #2', sub: 'Emerald', dir: '→', kind: 'gen', branch: 'crown' },
       { x: 2, z: 1, label: 'Dropper ⬇', sub: 'Cai em (2,1)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 3, z: 1, label: 'Emerald #3', sub: 'Emerald', dir: '←', kind: 'gen', branch: 'crown' },
       { x: 1, z: 2, label: 'Emerald #4', sub: 'Emerald', dir: '→', kind: 'gen', branch: 'crown' },
-      { x: 2, z: 2, label: 'Esteira', sub: 'Junta Em.', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 2, z: 2, label: 'Esteira', sub: 'Só Emerald', dir: '↑', kind: 'belt', branch: 'belt' },
       { x: 3, z: 2, label: 'Emerald #5', sub: 'Emerald', dir: '←', kind: 'gen', branch: 'crown' },
-      { x: 1, z: 3, label: 'Emerald #6', sub: 'Emerald', dir: '→', kind: 'gen', branch: 'crown' },
-      { x: 2, z: 3, label: 'Esteira', sub: 'Sobe Em.', dir: '↑', kind: 'belt', branch: 'belt' },
-      { x: 3, z: 3, label: 'Emerald #7', sub: 'Emerald', dir: '←', kind: 'gen', branch: 'crown' },
-      // Star (+3 -> Dropper at 7,1)
+      { x: 2, z: 3, label: 'Emerald #6', sub: 'Emerald', dir: '↑', kind: 'gen', branch: 'crown' },
+      // Star (+2 -> Dropper at 7,1)
       { x: 6, z: 1, label: 'Star #2', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
       { x: 7, z: 1, label: 'Dropper ⬇', sub: 'Cai em (7,1)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 8, z: 1, label: 'Star #3', sub: 'Fallen Star', dir: '←', kind: 'gen', branch: 'star' },
-      { x: 7, z: 2, label: 'Star #4', sub: 'Fallen Star', dir: '↑', kind: 'gen', branch: 'star' },
-      // Diamond (+5 -> Dropper at 5,3)
+      // Diamond (+4 -> Dropper at 5,3)
       { x: 4, z: 3, label: 'Diamond #2', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'teleporter' },
       { x: 5, z: 3, label: 'Dropper ⬇', sub: 'Cai em (5,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 6, z: 3, label: 'Diamond #3', sub: 'Diamond', dir: '←', kind: 'gen', branch: 'teleporter' },
-      { x: 4, z: 4, label: 'Diamond #4', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'teleporter' },
-      { x: 5, z: 4, label: 'Esteira', sub: 'Sobe Dia.', dir: '↑', kind: 'belt', branch: 'belt' },
-      { x: 6, z: 4, label: 'Diamond #5', sub: 'Diamond', dir: '←', kind: 'gen', branch: 'teleporter' },
-      { x: 5, z: 2, label: 'Diamond #6', sub: 'Diamond', dir: '↓', kind: 'gen', branch: 'teleporter' },
-      // Amethyst (+6 -> Dropper at 7,3)
+      { x: 5, z: 2, label: 'Diamond #4', sub: 'Diamond', dir: '↓', kind: 'gen', branch: 'teleporter' },
+      { x: 5, z: 4, label: 'Diamond #5', sub: 'Diamond', dir: '↑', kind: 'gen', branch: 'teleporter' },
+      // Amethyst (+5 -> Dropper at 7,3)
       { x: 7, z: 3, label: 'Dropper ⬇', sub: 'Cai em (7,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
-      { x: 8, z: 3, label: 'Esteira', sub: 'Junta Am.', dir: '←', kind: 'belt', branch: 'belt' },
+      { x: 8, z: 3, label: 'Esteira', sub: 'Só Amethyst', dir: '←', kind: 'belt', branch: 'belt' },
       { x: 9, z: 3, label: 'Amethyst #2', sub: 'Amethyst', dir: '←', kind: 'gen', branch: 'teleporter' },
       { x: 8, z: 2, label: 'Amethyst #3', sub: 'Amethyst', dir: '↓', kind: 'gen', branch: 'teleporter' },
-      { x: 9, z: 2, label: 'Amethyst #4', sub: 'Amethyst', dir: '↓', kind: 'gen', branch: 'teleporter' },
-      { x: 7, z: 4, label: 'Amethyst #5', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'teleporter' },
-      { x: 8, z: 4, label: 'Amethyst #6', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'teleporter' },
-      { x: 9, z: 4, label: 'Amethyst #7', sub: 'Amethyst', dir: '←', kind: 'gen', branch: 'teleporter' },
+      { x: 7, z: 4, label: 'Amethyst #4', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'teleporter' },
+      { x: 8, z: 4, label: 'Esteira', sub: 'Só Amethyst', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 9, z: 4, label: 'Amethyst #5', sub: 'Amethyst', dir: '←', kind: 'gen', branch: 'teleporter' },
+      { x: 8, z: 5, label: 'Amethyst #6', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'teleporter' },
       // Echo (+1 -> Dropper at 5,5)
       { x: 4, z: 5, label: 'Echo #2', sub: 'Echo Shard', dir: '→', kind: 'gen', branch: 'teleporter' },
       { x: 5, z: 5, label: 'Dropper ⬇', sub: 'Cai em (5,5)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
+      // Crown Bridge in Y=6 (receives from Lift at (9,2) -> drops onto (11,2) above Splitter Crown!)
+      { x: 9, z: 2, label: 'Saída Lift ⬆', sub: 'Vem de (9,2)', dir: '→', kind: 'belt', branch: 'lift' },
+      { x: 10, z: 2, label: 'Esteira', sub: 'Só Crown', dir: '→', kind: 'belt', branch: 'lift' },
+      { x: 11, z: 2, label: 'Dropper ⬇', sub: 'Cai em (11,2)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
     ];
 
-    // TELEPORTER 2-FLOOR BLUEPRINTS (V1: 0 SPLITTERS, V2: TURBO 1 SPLITTER!)
+    // TELEPORTER — 100% ZERO-JAM 2-FLOOR BLUEPRINTS (3x8 — ZERO MIXED BELTS!)
     const TEL_Y1_SHARED = [
+      // Z=1 (Top entries: Gold -> Assem#1 Top, Diamond -> Assem#2 Top, Amethyst -> Fab Top)
       { x: 1, z: 1, label: 'Gold Gen', sub: 'Raw Gold', dir: '→', kind: 'gen', branch: 'core' },
       { x: 2, z: 1, label: 'Crusher', sub: 'Gold Dust', dir: '→', kind: 'machine', branch: 'core' },
-      { x: 3, z: 1, label: 'Smelter', sub: 'Gold Ingot', dir: '↓', kind: 'machine', branch: 'core' },
+      { x: 3, z: 1, label: 'Smelter', sub: 'Topo Assem#1', dir: '↓', kind: 'machine', branch: 'core' },
       { x: 4, z: 1, label: 'Diamond #1', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'core' },
-      { x: 5, z: 1, label: 'Esteira ⬇Dia', sub: 'Recebe Y=6', dir: '↓', kind: 'drop_belt', branch: 'belt' },
+      { x: 5, z: 1, label: 'Esteira ⬇Dia', sub: 'Topo Assem#2', dir: '↓', kind: 'drop_belt', branch: 'belt' },
       { x: 6, z: 1, label: 'Amethyst #1', sub: 'Amethyst', dir: '→', kind: 'gen', branch: 'amethyst' },
-      { x: 7, z: 1, label: 'Esteira ⬇Am', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
-      { x: 8, z: 1, label: 'Gem Cutter', sub: 'Amethyst Pr.', dir: '↓', kind: 'machine', branch: 'amethyst' },
-      { x: 3, z: 2, label: 'Esteira Junç.', sub: 'Gold+Scrap', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 4, z: 2, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '→', kind: 'machine', branch: 'core' },
-      { x: 5, z: 2, label: 'Esteira Junç.', sub: 'Ing+Dia', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 6, z: 2, label: 'Assembler #2', sub: 'Neth. Core', dir: '→', kind: 'machine', branch: 'core' },
-      { x: 7, z: 2, label: 'Esteira', sub: 'Leva Core', dir: '→', kind: 'belt', branch: 'belt' },
-      { x: 8, z: 2, label: 'Esteira Junç.', sub: '3 Peças Tel', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 7, z: 1, label: 'Esteira ⬇Am', sub: 'Só Amethyst', dir: '→', kind: 'drop_belt', branch: 'belt' },
+      { x: 8, z: 1, label: 'Gem Cutter', sub: 'Topo Fab', dir: '↓', kind: 'machine', branch: 'amethyst' },
+      // Z=2 (Pure center corridor — ZERO mixed belts!)
+      { x: 3, z: 2, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '→', kind: 'machine', branch: 'core' },
+      { x: 4, z: 2, label: 'Esteira', sub: 'Só Neth. Ing.', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 5, z: 2, label: 'Assembler #2', sub: 'Neth. Core', dir: '→', kind: 'machine', branch: 'core' },
+      { x: 6, z: 2, label: 'Esteira', sub: 'Só Neth. Core', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 7, z: 2, label: 'Esteira', sub: 'Esq. Fab', dir: '→', kind: 'belt', branch: 'belt' },
+      { x: 8, z: 2, label: 'Fabricator', sub: 'Telep (3 lados)', dir: '→', kind: 'final', branch: 'final' },
+      // Z=3 (Bottom entries: Neth. Scrap -> Assem#1 Bottom, Echo Pearl -> Fab Bottom)
       { x: 1, z: 3, label: 'Neth. Gen', sub: 'Anc. Debris', dir: '→', kind: 'gen', branch: 'core' },
       { x: 2, z: 3, label: 'Crusher', sub: 'Debris Dust', dir: '→', kind: 'machine', branch: 'core' },
-      { x: 3, z: 3, label: 'Smelter', sub: 'Neth. Scrap', dir: '↑', kind: 'machine', branch: 'core' },
+      { x: 3, z: 3, label: 'Smelter', sub: 'Baixo Assem#1', dir: '↑', kind: 'machine', branch: 'core' },
       { x: 4, z: 3, label: 'Echo #1', sub: 'Echo Shard', dir: '→', kind: 'gen', branch: 'echo' },
-      { x: 5, z: 3, label: 'Esteira ⬇Echo', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
+      { x: 5, z: 3, label: 'Esteira ⬇Echo', sub: 'Só Echo', dir: '→', kind: 'drop_belt', branch: 'belt' },
       { x: 6, z: 3, label: 'Crusher', sub: 'Echo Dust', dir: '→', kind: 'machine', branch: 'echo' },
       { x: 7, z: 3, label: 'Smelter', sub: 'Echo Pearl', dir: '→', kind: 'machine', branch: 'echo' },
-      { x: 8, z: 3, label: 'Esteira', sub: 'Sobe Echo', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 8, z: 3, label: 'Esteira', sub: 'Baixo Fab', dir: '↑', kind: 'belt', branch: 'belt' },
     ];
     const TEL_V1_Y6 = [
       { x: 4, z: 1, label: 'Diamond #2', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'core' },
@@ -1093,7 +1120,7 @@
       {
         id: 'warp_core', name: 'Warp Core', category: 'medium', effortLabel: '🟡 Média (Melhor ROI!)',
         accent: 'var(--chart-1)', price: 13.99e6, priceLabel: '$13,99M',
-        summaryCard: 'CAMPEÃ PRA BATER $1T+/MIN: com Versão Turbo (só 1 Splitter + 3× Fab #2), cada módulo gera $373B/min gastando só $469B de geradores!',
+        summaryCard: 'CAMPEÃ ANTI-TRAVAMENTO: Versão Compacta (5×9, 0 Splitters, 0 esteiras mistas = $149B/min) ou Turbo 2× (3 Splitters puros = $298B/min)!',
         maxGenTier: 'Star', genCount: 8, machCount: 18, totalBlocksBase: 26,
         tree: {
           width: 1260, height: 756, nodeW: 152, nodeH: 60, colX: [16, 194, 372, 550, 728, 906, 1084], bandRight: 192,
@@ -1149,43 +1176,43 @@
           ],
         },
         chrono: [
-          { step: 'Passo 1', title: 'Monte o Chão (Y=1) — Teleporter em Z=3..5', color: 'var(--chart-3)', desc: 'Deixe as 3 faixas de baixo prontas com as esteiras marcadas ⬇Dia, ⬇Am e ⬇Echo.', items: ['Gold #2 + Netherite → Assem #1 → + Diamond → Assem #2 → + Amethyst + Echo → Fabricator #1.'] },
-          { step: 'Passo 2', title: 'Monte Crown + Star no Chão (Y=1, Z=1..2)', color: 'var(--chart-1)', desc: 'Com as esteiras marcadas ⬇Em e ⬇Star livres para receber do andar de cima.', items: ['Gold #1 → Press + Cut Emerald → Assem #3 (Crown).', 'Star → Crusher → Smelter → Esteira Junção (10,2).'] },
-          { step: 'Passo 3', title: 'Coloque o Final (1× Fab #2 ou Splitter + 3× Fab #2)', color: 'var(--primary)', desc: 'Na Versão Turbo, coloque 1 Splitter em (11,2) mandando para os 3 Fabricators em X=12!', items: ['Versão 1: só 1 Fabricator #2 em (11,2).', 'Versão 2 (Turbo): Splitter em (11,2) → 3× Fab #2 em (12,1), (12,2) e (12,3)!'] },
-          { step: 'Passo 4', title: 'Suba 4 blocos vazios e monte o Andar Y=6 (Extras + Droppers)', color: 'var(--success)', desc: 'Cada Dropper em Y=6 cai direto na esteira da mesma coordenada (X, Z) em Y=1!', items: ['Nunca caia em cima de Crusher ou Gem Cutter — todas as coordenadas já caem nas esteiras!'] },
+          { step: 'Passo 1', title: 'Monte o Teleporter em Z=3..5 (3 lados separados!)', color: 'var(--chart-3)', desc: 'NUNCA misture 2 itens na mesma esteira! Cada máquina recebe cada ingrediente por um lado próprio.', items: ['Assem #1 (3,4): Gold por CIMA, Scrap por BAIXO.', 'Assem #2 (5,4): Neth. Ingot pela ESQUERDA, Diamond por CIMA.', 'Fab #1 (8,4): Amethyst por CIMA, Core pela ESQUERDA, Echo por BAIXO.'] },
+          { step: 'Passo 2', title: 'Monte Crown + Star em Z=1..2', color: 'var(--chart-1)', desc: 'Mesma regra: 1 material por lado — impossível travar!', items: ['Assem #3 (5,2): Cut Emerald por CIMA, Gold Plate pela ESQUERDA.', 'Star (6,1→9,1): entra por CIMA do Fabricator #2 (9,2) na Versão Compacta.'] },
+          { step: 'Passo 3', title: 'Escolha Compacta (5×9, 0 Splitters) ou Turbo 2× (5×13)', color: 'var(--primary)', desc: 'Compacta: 1 Fab #2 em (9,2) com Star em cima, Crown na esquerda e Teleporter em baixo. Turbo 2×: 3 Splitters puros (nunca misturam itens!) + ponte Lift→Dropper pra Crown.', items: ['Versão Compacta (Recomendada!): 0 Splitters, 0 Lifts, $149B/min cada ($358B/min no Fab Mk8!).', 'Versão Turbo 2×: 2× Fab #2 + 2× Seller = $298B/min com 1 único Teleporter!'] },
+          { step: 'Passo 4', title: 'Suba 4 blocos vazios e monte o Andar Y=6 (Extras + Droppers)', color: 'var(--success)', desc: 'Todo Dropper cai na esteira da mesma coordenada (X, Z) em Y=1!', items: ['Nunca caia em cima de Crusher ou Gem Cutter — todas as esteiras ⬇ já estão marcadas!'] },
         ],
         versions: [
           {
-            id: 'v2_turbo', name: '⚡ Versão Turbo (Recomendada!)', tag: '1 Splitter • 3× Fab #2 • 5 Droppers', profile: 'turbo_split',
-            desc: 'Melhor equilíbrio de todo o jogo: só 1 Splitter no mapa inteiro dividindo para 3× Fabricator #2 em X=12 + 5 Droppers em Y=6. 3 módulos = $1,12T/min!',
-            rows: 5, cols: 12, rowNames: { 1: 'Z=1 (Em+Star+FabA)', 2: 'Z=2 (Crn→Split→FabB)', 3: 'Z=3 (Tel+FabC)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
-            y1: WARP_V2_Y1, y6: WARP_V2_Y6,
-            tips: [
-              { title: 'Onde vai o Splitter?', text: 'Exatamente em (X=11, Z=2) no chão: recebe Star + Crown + Teleporter de (10,2) e divide igualmente para cima (11,1→Fab A), frente (12,2 Fab B) e baixo (11,3→Fab C).' },
-              { title: 'Onde caem os 5 Droppers de Y=6?', text: 'Em (2,1) Emerald, (7,1) Star, (5,3) Diamond, (7,3) Amethyst e (5,5) Echo — TODOS caem em blocos de Esteira ao lado das máquinas!' },
-              { title: 'Por que NÃO precisa da Mega Array?', text: 'Com Assem Mk7 + Fab Mk7, só 3 módulos dessa versão já passam de $1,1T/min — infinitamente mais fácil de montar e destruir!' },
-            ],
-          },
-          {
-            id: 'v1_compact', name: '🟢 Versão Compacta (0 Splitters)', tag: '0 Splitters • 1× Fab #2 • 4 Droppers', profile: 'zero_split',
-            desc: 'Mais simples de montar: 1 máquina de cada, ZERO Splitters e só 4 Droppers em Y=6 (Emerald, Star, Diamond e Amethyst). E vira Turbo depois sem quebrar nada!',
-            rows: 5, cols: 11, rowNames: { 1: 'Z=1 (Em+Star)', 2: 'Z=2 (Crn→Fab#2)', 3: 'Z=3 (Tel Cima)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
+            id: 'v1_compact', name: '🟢 Compacta Anti-Travamento (Recomendada!)', tag: '0 Splitters • 0 Lifts • 5 × 9 • ZERO Mistura', profile: 'zero_split',
+            desc: 'Mais rápida, menor (5×9) e 100% IMPOSSÍVEL de travar! Cada máquina recebe seus ingredientes por lados separados, 0 Splitters e só 4 Droppers em Y=6 ($149B/min; vira $358B/min no Fab Mk8!).',
+            rows: 5, cols: 9, rowNames: { 1: 'Z=1 (Em+Star)', 2: 'Z=2 (Crn→Fab#2)', 3: 'Z=3 (Tel Cima)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
             y1: WARP_V1_Y1, y6: WARP_V1_Y6,
             tips: [
-              { title: 'Zero Splitters', text: 'Apenas 1 Fabricator #2 em (11,2) rodando a 100% da velocidade Mk 7 ($149B/min por módulo).' },
-              { title: 'Upgrade fácil pra Turbo', text: 'Quando quiser dobrar+, só troque o Fab #2 de (11,2) pelo Splitter, adicione 3× Fab #2 em X=12 e complete os geradores de Y=6!' },
-              { title: 'Só 4 Droppers', text: 'Echo não precisa de extra nessa versão — só Emerald (+2), Star (+1), Diamond (+2) e Amethyst (+2).' },
+              { title: 'ZERO Esteiras Misturadas!', text: 'Assem #3 (Topo+Esq), Assem #1 (Topo+Baixo), Assem #2 (Topo+Esq), Fab #1 e Fab #2 (Topo+Esq+Baixo). Mesmo se 1 material lotar 100%, os outros entram livres!' },
+              { title: 'Mais fácil repetir 5×9 que fazer ponte', text: 'Cada módulo ocupa só 5×9 (45 blocos) e rende $149B/min — 7 módulos lado a lado já passam de $1T/min sem nenhum Splitter ou Lift!' },
+              { title: 'Só 4 Droppers em Y=6', text: 'Emerald (+2) em (2,1), Star (+1) em (7,1), Diamond (+2) em (5,3) e Amethyst (+2) em (7,3). Echo não precisa de extra!' },
             ],
           },
           {
-            id: 'v3_base', name: '📦 Versão Base (1 Andar só)', tag: '0 Splitters • 0 Droppers • Mk 1', profile: 'base',
-            desc: 'Sem andar Y=6: 1 de cada gerador (2 Gold) no chão. Boa só pra começar antes de ter upgrades.',
-            rows: 5, cols: 11, rowNames: { 1: 'Z=1 (Em+Star)', 2: 'Z=2 (Crn→Fab#2)', 3: 'Z=3 (Tel Cima)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
+            id: 'v2_turbo', name: '⚡ Turbo 2× Anti-Travamento', tag: '3 Splitters Puros • 1 Lift • 2× Fab #2 • 5 × 13', profile: 'turbo_2x', hasInlineSellers: true,
+            desc: 'Dobra a produção ($298B/min) compartilhando 1 Teleporter SEM misturar nenhum item: 1 Splitter puro pra Star, 1 pra Crown (com ponte Lift→Dropper) e 1 pra Teleporter!',
+            rows: 5, cols: 13, rowNames: { 1: 'Z=1 (Star→Split)', 2: 'Z=2 (Crn→Lift)', 3: 'Z=3 (FabA/Split/FabB)', 4: 'Z=4 (Tel/Sellers)', 5: 'Z=5 (Debris+Wrap)' },
+            y1: WARP_V2_Y1, y6: WARP_V2_Y6,
+            tips: [
+              { title: 'Por que 3 Splitters puros + 1 Lift?', text: 'Como cada Fabricator precisa de 3 lados separados sem misturar itens, Crown sobe no Lift (9,2) → Y=6 → cai no Dropper (11,2) direto no Splitter Crown (11,3) entre Fab A e Fab B!' },
+              { title: '2 Sellers diretos em (10,4) e (12,4)', text: 'Fab A e Fab B jogam ↓ direto em 2 Sellers ($2,5k cada), liberando o corredor de baixo Z=5 pro Teleporter dar a volta sem cruzar nada!' },
+              { title: '4 módulos = $1,19T/min', text: 'Economiza Teleporters e geradores: $397B de geradores por módulo de $298B/min (payback de 1,3 min!).' },
+            ],
+          },
+          {
+            id: 'v3_base', name: '📦 Base 1 Andar (Anti-Travamento)', tag: '0 Splitters • 0 Droppers • 5 × 9', profile: 'base',
+            desc: 'Mesma planta 5×9 sem nenhuma esteira misturada e sem andar Y=6 — pronta pra subir os 4 Droppers depois.',
+            rows: 5, cols: 9, rowNames: { 1: 'Z=1 (Em+Star)', 2: 'Z=2 (Crn→Fab#2)', 3: 'Z=3 (Tel Cima)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
             y1: WARP_V1_Y1, y6: [],
             tips: [
-              { title: 'Sem andar de cima', text: 'Tudo no nível Y=1 (0 Droppers, 0 Splitters).' },
-              { title: 'Já pronta pra evoluir', text: 'As esteiras (2,1), (7,1), (5,3), (7,3) e (5,5) já ficam no ponto exato pra receber Droppers depois!' },
-              { title: 'Atenção ao gargalo', text: 'Com seus Mk atuais, 1 Amethyst trava esse módulo em ~$56B/min — vale subir pra Versão 1 ou Turbo!' },
+              { title: 'Zero travamento desde o início', text: 'Mesmo com 1 de cada gerador, cada ingrediente entra por seu próprio lado na máquina.' },
+              { title: 'Pronta pra virar Compacta Y=6', text: 'As esteiras ⬇ em (2,1), (7,1), (5,3), (7,3) e (5,5) já ficam no ponto exato!' },
+              { title: 'Atenção ao rendimento', text: 'Sem Y=6, 1 Amethyst limita em ~$56B/min — suba os 4 Droppers da Compacta pra pular pra $149B/min!' },
             ],
           },
         ],
@@ -1261,82 +1288,76 @@
         ],
         versions: [
           {
-            id: 'v1', name: '🟢 1× Void (Simples • 1 Andar)', tag: '0 Splitters • 0 Droppers • 3 × 10', profile: 'base',
-            desc: 'Perfeita pro seu 1× Void + 1× Sun agora! Tudo no chão, 3 blocos de largura, 0 Splitters e 0 Droppers.',
-            rows: 3, cols: 10, rowNames: { 1: 'Z=1 (Star)', 2: 'Z=2 (Cobre→BH)', 3: 'Z=3 (Sun+Void)' },
+            id: 'v1', name: '🟢 1× Void (3×8 • ZERO Esteiras!)', tag: '0 Splitters • 0 Esteiras • ZERO Mistura', profile: 'base',
+            desc: 'Perfeita pro seu 1× Void + 1× Sun agora! Todas as máquinas encaixam lado a lado — ZERO esteiras e 100% impossível de travar!',
+            rows: 3, cols: 8, rowNames: { 1: 'Z=1 (Star)', 2: 'Z=2 (Cobre→BH)', 3: 'Z=3 (Sun+Void)' },
             y1: [
               { x: 1, z: 1, label: 'Copper Gen', sub: 'Raw Copper', dir: '↓', kind: 'gen', branch: 'plasma' },
-              { x: 4, z: 1, label: 'Redstone Gen', sub: 'Redstone', dir: '↓', kind: 'gen', branch: 'plasma' },
-              { x: 7, z: 1, label: 'Star Gen', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
-              { x: 8, z: 1, label: 'Crusher', sub: 'Star Dust', dir: '→', kind: 'machine', branch: 'star' },
-              { x: 9, z: 1, label: 'Smelter', sub: 'Star Crystal', dir: '↓', kind: 'machine', branch: 'star' },
+              { x: 4, z: 1, label: 'Redstone Gen', sub: 'Topo Assem', dir: '↓', kind: 'gen', branch: 'plasma' },
+              { x: 5, z: 1, label: 'Star Gen', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
+              { x: 6, z: 1, label: 'Crusher', sub: 'Star Dust', dir: '→', kind: 'machine', branch: 'star' },
+              { x: 7, z: 1, label: 'Smelter', sub: 'Topo Fab', dir: '↓', kind: 'machine', branch: 'star' },
               { x: 1, z: 2, label: 'Crusher', sub: 'Copper Dust', dir: '→', kind: 'machine', branch: 'plasma' },
               { x: 2, z: 2, label: 'Smelter', sub: 'Copper Ingot', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 3, z: 2, label: 'Press', sub: 'Copper Plate', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 4, z: 2, label: 'Esteira Junç.', sub: 'Plate+Red', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 5, z: 2, label: 'Assembler', sub: 'Battery', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 6, z: 2, label: 'Charger #2', sub: 'Charged Bat.', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 7, z: 2, label: 'Esteira Junç.', sub: 'Bat+Sun', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 8, z: 2, label: 'Mixer', sub: 'Plasma', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 9, z: 2, label: 'Esteira Junç.', sub: '3 Peças BH', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 10, z: 2, label: 'Fabricator', sub: 'Black Hole', dir: '→', kind: 'final', branch: 'final' },
-              { x: 6, z: 3, label: 'Sun Gen', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
-              { x: 7, z: 3, label: 'Freezer', sub: 'Frozen Sun', dir: '↑', kind: 'machine', branch: 'plasma' },
-              { x: 8, z: 3, label: 'Void Gen', sub: 'Void Shard', dir: '→', kind: 'gen', branch: 'voidb' },
-              { x: 9, z: 3, label: 'Charger #1', sub: 'Charged Void', dir: '↑', kind: 'machine', branch: 'voidb' },
+              { x: 3, z: 2, label: 'Press', sub: 'Esq. Assem', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 4, z: 2, label: 'Assembler', sub: 'Battery (2 lad)', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 5, z: 2, label: 'Charger #2', sub: 'Esq. Mixer', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 6, z: 2, label: 'Mixer', sub: 'Plasma (2 lad)', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 7, z: 2, label: 'Fabricator', sub: 'BH (3 lados)', dir: '→', kind: 'final', branch: 'final' },
+              { x: 5, z: 3, label: 'Sun Gen', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
+              { x: 6, z: 3, label: 'Freezer', sub: 'Baixo Mixer', dir: '↑', kind: 'machine', branch: 'plasma' },
+              { x: 7, z: 3, label: 'Charger #1', sub: 'Baixo Fab', dir: '↑', kind: 'machine', branch: 'voidb' },
+              { x: 8, z: 3, label: 'Void Gen', sub: 'Void Shard', dir: '←', kind: 'gen', branch: 'voidb' },
             ],
             y6: [],
             tips: [
-              { title: 'ZERO Gem Cutter!', text: 'Usa só máquinas fáceis de upar — monta em 2 minutos.' },
-              { title: 'Ideal pro seu 1× Void', text: 'Com Charger Mk8 + Fab Mk7 + Seller Mk8, seu 1× Void já faz 7,5 Black Holes/3s = $55B/min!' },
-              { title: 'Fácil de expandir depois', text: 'Quando comprar mais Void Generators, é só jogar em Y=6 com 1 Dropper caindo na esteira antes do Charger #1.' },
+              { title: 'ZERO Esteiras e ZERO Travamento!', text: 'Assembler (Redstone em cima + Plate na esquerda), Mixer (Bateria na esquerda + Sun em baixo) e Fabricator (Star em cima + Plasma na esquerda + Void em baixo)!' },
+              { title: 'Ideal pro seu 1× Void', text: 'Com Charger Mk8 + Fab Mk7 + Seller Mk8, seu 1× Void já faz 7,5 Black Holes/3s = $55B/min em 16 blocos!' },
+              { title: 'ZERO Gem Cutter!', text: 'Usa só máquinas fáceis de upar — monta em 1 minuto!' },
             ],
           },
           {
-            id: 'v2', name: '⚡ Fab Cheio (5× Void • Y=6)', tag: '0 Splitters • 3 Droppers • $246B/min', profile: 'zero_split',
-            desc: 'Satura 100% de 1 Fabricator Mk 7 usando 5× Void + 2× Sun + 2× Star (extras em Y=6 via Dropper).',
-            rows: 3, cols: 11, rowNames: { 1: 'Z=1 (Star)', 2: 'Z=2 (Cobre→BH)', 3: 'Z=3 (Sun+Void)' },
+            id: 'v2', name: '⚡ Fab Cheio (5× Void • Y=6 • Zero Mistura)', tag: '0 Splitters • 3 Droppers • 3 × 10', profile: 'zero_split',
+            desc: 'Satura 100% de 1 Fabricator Mk 7 usando 5× Void + 2× Sun + 2× Star (extras em Y=6 via Dropper) — ZERO esteiras misturadas!',
+            rows: 3, cols: 10, rowNames: { 1: 'Z=1 (Star)', 2: 'Z=2 (Cobre→BH)', 3: 'Z=3 (Sun+Void)' },
             y1: [
               { x: 1, z: 1, label: 'Copper Gen', sub: 'Raw Copper', dir: '↓', kind: 'gen', branch: 'plasma' },
-              { x: 4, z: 1, label: 'Redstone Gen', sub: 'Redstone', dir: '↓', kind: 'gen', branch: 'plasma' },
-              { x: 7, z: 1, label: 'Star Gen #1', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
-              { x: 8, z: 1, label: 'Esteira ⬇Star', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
-              { x: 9, z: 1, label: 'Crusher', sub: 'Star Dust', dir: '→', kind: 'machine', branch: 'star' },
-              { x: 10, z: 1, label: 'Smelter', sub: 'Star Crystal', dir: '↓', kind: 'machine', branch: 'star' },
+              { x: 4, z: 1, label: 'Redstone Gen', sub: 'Topo Assem', dir: '↓', kind: 'gen', branch: 'plasma' },
+              { x: 5, z: 1, label: 'Star Gen #1', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
+              { x: 6, z: 1, label: 'Esteira ⬇Star', sub: 'Só Star', dir: '→', kind: 'drop_belt', branch: 'belt' },
+              { x: 7, z: 1, label: 'Crusher', sub: 'Star Dust', dir: '→', kind: 'machine', branch: 'star' },
+              { x: 8, z: 1, label: 'Smelter', sub: 'Topo Fab', dir: '↓', kind: 'machine', branch: 'star' },
               { x: 1, z: 2, label: 'Crusher', sub: 'Copper Dust', dir: '→', kind: 'machine', branch: 'plasma' },
               { x: 2, z: 2, label: 'Smelter', sub: 'Copper Ingot', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 3, z: 2, label: 'Press', sub: 'Copper Plate', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 4, z: 2, label: 'Esteira Junç.', sub: 'Plate+Red', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 5, z: 2, label: 'Assembler', sub: 'Battery', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 6, z: 2, label: 'Charger #2', sub: 'Charged Bat.', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 7, z: 2, label: 'Esteira Junç.', sub: 'Bat+Sun', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 8, z: 2, label: 'Mixer', sub: 'Plasma', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 9, z: 2, label: 'Esteira', sub: 'Leva Plasma', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 10, z: 2, label: 'Esteira Junç.', sub: '3 Peças BH', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 11, z: 2, label: 'Fabricator', sub: 'Black Hole', dir: '→', kind: 'final', branch: 'final' },
-              { x: 5, z: 3, label: 'Sun Gen #1', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
-              { x: 6, z: 3, label: 'Esteira ⬇Sun', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
-              { x: 7, z: 3, label: 'Freezer', sub: 'Frozen Sun', dir: '↑', kind: 'machine', branch: 'plasma' },
-              { x: 8, z: 3, label: 'Void Gen #1', sub: 'Void Shard', dir: '→', kind: 'gen', branch: 'voidb' },
-              { x: 9, z: 3, label: 'Esteira ⬇Void', sub: 'Recebe Y=6', dir: '→', kind: 'drop_belt', branch: 'belt' },
-              { x: 10, z: 3, label: 'Charger #1', sub: 'Charged Void', dir: '↑', kind: 'machine', branch: 'voidb' },
+              { x: 3, z: 2, label: 'Press', sub: 'Esq. Assem', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 4, z: 2, label: 'Assembler', sub: 'Battery (2 lad)', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 5, z: 2, label: 'Charger #2', sub: 'Esq. Mixer', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 6, z: 2, label: 'Mixer', sub: 'Plasma (2 lad)', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 7, z: 2, label: 'Esteira', sub: 'Só Plasma', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 8, z: 2, label: 'Fabricator', sub: 'BH (3 lados)', dir: '→', kind: 'final', branch: 'final' },
+              { x: 4, z: 3, label: 'Sun Gen #1', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
+              { x: 5, z: 3, label: 'Esteira ⬇Sun', sub: 'Só Sun', dir: '→', kind: 'drop_belt', branch: 'belt' },
+              { x: 6, z: 3, label: 'Freezer', sub: 'Baixo Mixer', dir: '↑', kind: 'machine', branch: 'plasma' },
+              { x: 8, z: 3, label: 'Charger #1', sub: 'Baixo Fab', dir: '↑', kind: 'machine', branch: 'voidb' },
+              { x: 9, z: 3, label: 'Esteira ⬇Void', sub: 'Só Void', dir: '←', kind: 'drop_belt', branch: 'belt' },
+              { x: 10, z: 3, label: 'Void Gen #1', sub: 'Void Shard', dir: '←', kind: 'gen', branch: 'voidb' },
             ],
             y6: [
-              { x: 7, z: 1, label: 'Star #2', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
-              { x: 8, z: 1, label: 'Dropper ⬇', sub: 'Cai em (8,1)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
-              { x: 5, z: 3, label: 'Sun #2', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
-              { x: 6, z: 3, label: 'Dropper ⬇', sub: 'Cai em (6,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
+              { x: 5, z: 1, label: 'Star #2', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'star' },
+              { x: 6, z: 1, label: 'Dropper ⬇', sub: 'Cai em (6,1)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
+              { x: 4, z: 3, label: 'Sun #2', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
+              { x: 5, z: 3, label: 'Dropper ⬇', sub: 'Cai em (5,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
               { x: 8, z: 3, label: 'Void #2', sub: 'Void Shard', dir: '→', kind: 'gen', branch: 'voidb' },
               { x: 9, z: 3, label: 'Dropper ⬇', sub: 'Cai em (9,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
               { x: 10, z: 3, label: 'Void #3', sub: 'Void Shard', dir: '←', kind: 'gen', branch: 'voidb' },
-              { x: 9, z: 2, label: 'Esteira', sub: 'Desce Void', dir: '↓', kind: 'belt', branch: 'belt' },
+              { x: 9, z: 2, label: 'Esteira', sub: 'Só Void', dir: '↓', kind: 'belt', branch: 'belt' },
               { x: 8, z: 2, label: 'Void #4', sub: 'Void Shard', dir: '→', kind: 'gen', branch: 'voidb' },
               { x: 10, z: 2, label: 'Void #5', sub: 'Void Shard', dir: '←', kind: 'gen', branch: 'voidb' },
             ],
             tips: [
-              { title: 'Só quando tiver 5 Void', text: 'Com 5 Void + 2 Sun + 2 Star, 1 Fabricator Mk 7 cospe $246B/min em 3×11!' },
-              { title: '3 Droppers exatos', text: 'Caem em (8,1) Star, (6,3) Sun e (9,3) Void — sempre na esteira ao lado.' },
-              { title: 'Zero Splitters', text: 'Todas as máquinas Mk 7–8 dão conta com folga!' },
+              { title: 'ZERO Esteiras Misturadas!', text: 'Cada uma das 3 peças entra por um lado do Fabricator (8,2) — nunca trava!' },
+              { title: '3 Droppers exatos', text: 'Caem em (6,1) Star, (5,3) Sun e (9,3) Void — sempre na esteira ao lado.' },
+              { title: 'Só quando tiver 5 Void', text: 'Com 5 Void + 2 Sun + 2 Star, 1 Fabricator Mk 7 cospe $246B/min em 3×10!' },
             ],
           },
         ],
@@ -1405,30 +1426,30 @@
           ],
         },
         chrono: [
-          { step: 'Passo 1', title: 'Monte o corredor central Z=2', color: 'var(--success)', desc: 'Assembler #1 → Assembler #2 → Fabricator.', items: ['Deixe 1 esteira de junção antes de cada uma.'] },
-          { step: 'Passo 2', title: 'Encaixe Ouro/Diamond/Ametista em Z=1 e Debris/Echo em Z=3', color: 'var(--chart-1)', desc: 'Todas as setas apontam pro centro.', items: ['Diamond entra cru sem Gem Cutter!'] },
+          { step: 'Passo 1', title: 'Monte o corredor central Z=2 (Zero mistura!)', color: 'var(--success)', desc: 'Assembler #1 (3,2) → Assembler #2 (5,2) → Fabricator (8,2) com cada ingrediente entrando por um lado separado.', items: ['Assem #1: Gold por CIMA, Scrap por BAIXO.', 'Assem #2: Ingot pela ESQUERDA, Diamond por CIMA.', 'Fabricator: Amethyst por CIMA, Core pela ESQUERDA, Echo por BAIXO.'] },
+          { step: 'Passo 2', title: 'Encaixe Ouro/Diamond/Ametista em Z=1 e Debris/Echo em Z=3', color: 'var(--chart-1)', desc: 'Cada peça entra direto no lado livre da máquina.', items: ['Diamond entra cru sem Gem Cutter!'] },
         ],
         versions: [
           {
-            id: 'v1_zero', name: '🟢 1× Fab Cheio (0 Splitters)', tag: '0 Splitters • 3 Droppers • 3 × 9', profile: 'zero_split',
-            desc: 'Satura 100% de 1 Fabricator Mk 7 ($28,5B/min) usando 3 Droppers em Y=6 (Diamond, Amethyst e Echo).',
-            rows: 3, cols: 9, rowNames: { 1: 'Z=1', 2: 'Z=2', 3: 'Z=3' },
-            y1: [...TEL_Y1_SHARED, { x: 9, z: 2, label: 'Fabricator', sub: 'Teleporter', dir: '→', kind: 'final', branch: 'final' }],
+            id: 'v1_zero', name: '🟢 1× Fab Cheio (Anti-Travamento • 3×8)', tag: '0 Splitters • 3 Droppers • ZERO Mistura', profile: 'zero_split',
+            desc: 'Satura 100% de 1 Fabricator Mk 7 ($28,5B/min) usando 3 Droppers em Y=6 — ZERO esteiras misturadas, impossível de travar!',
+            rows: 3, cols: 8, rowNames: { 1: 'Z=1 (Topo)', 2: 'Z=2 (Centro)', 3: 'Z=3 (Baixo)' },
+            y1: TEL_Y1_SHARED,
             y6: TEL_V1_Y6,
             tips: [
-              { title: 'Zero Splitters', text: '1 máquina de cada dá conta de tudo!' },
+              { title: 'ZERO Esteiras Misturadas!', text: 'Cada ingrediente entra por um lado exclusivo da máquina — nunca tranca o craft!' },
               { title: '3 Droppers exatos', text: 'Diamond (5,1), Amethyst (7,1) e Echo (5,3) caem nas esteiras ao lado das máquinas.' },
-              { title: 'Upgrade pro Warp Core', text: 'Basta deixar Z=1..2 livres acima dele pra virar Warp Core depois!' },
+              { title: 'Upgrade pro Warp Core', text: 'Basta deixar Z=1..2 livres acima dele pra virar Warp Core 5×9 depois!' },
             ],
           },
           {
-            id: 'v2_base', name: '📦 Base 1 Andar (Sem Y=6)', tag: '0 Splitters • 0 Droppers • 3 × 9', profile: 'base',
-            desc: 'Apenas 1 de cada gerador no chão.',
-            rows: 3, cols: 9, rowNames: { 1: 'Z=1', 2: 'Z=2', 3: 'Z=3' },
-            y1: [...TEL_Y1_SHARED, { x: 9, z: 2, label: 'Fabricator', sub: 'Teleporter', dir: '→', kind: 'final', branch: 'final' }],
+            id: 'v2_base', name: '📦 Base 1 Andar (Anti-Travamento • 3×8)', tag: '0 Splitters • 0 Droppers • ZERO Mistura', profile: 'base',
+            desc: 'Apenas 1 de cada gerador no chão, 3×8, sem misturar nenhum item em esteira.',
+            rows: 3, cols: 8, rowNames: { 1: 'Z=1 (Topo)', 2: 'Z=2 (Centro)', 3: 'Z=3 (Baixo)' },
+            y1: TEL_Y1_SHARED,
             y6: [],
             tips: [
-              { title: 'Sem andar de cima', text: 'Só 15 blocos ativos no chão.' },
+              { title: 'Sem andar de cima', text: 'Só 15 blocos ativos no chão e 100% anti-travamento.' },
               { title: 'Pronta pra crescer', text: 'Esteiras (5,1), (7,1) e (5,3) já ficam prontas pra receber Droppers.' },
               { title: 'Evolução natural', text: 'Assim que puder, evolua pra Warp Core!' },
             ],
@@ -1562,46 +1583,43 @@
         ],
         versions: [
           {
-            id: 'v1_split', name: '⚡ Versão Enxuta c/ 1 Splitter', tag: '1 Splitter • Economiza 6 máq. • 5 × 10', profile: 'zero_split',
-            desc: 'Usa 1 Splitter em (8,3) para a mesma Charged Battery alimentar o Fabricator E o Mixer — corta toda a 2ª linha de Cobre!',
-            rows: 5, cols: 10, rowNames: { 1: 'Z=1 (Ouro→Core)', 2: 'Z=2 (Debris+Dia)', 3: 'Z=3 (Bat→Split→Fab)', 4: 'Z=4 (Red+Mixer)', 5: 'Z=5 (Sun→Frz)' },
+            id: 'v1_split', name: '⚡ Enxuta Anti-Travamento c/ 1 Splitter Puro', tag: '1 Splitter Puro • 5 × 8 • ZERO Mistura', profile: 'zero_split',
+            desc: 'Usa 1 Splitter puro em (7,3) só para Charged Battery alimentar o Fabricator E o Mixer — ZERO esteiras misturadas, impossível de travar!',
+            rows: 5, cols: 8, rowNames: { 1: 'Z=1 (Ouro→Core)', 2: 'Z=2 (Debris+Dia)', 3: 'Z=3 (Bat→Split→Fab)', 4: 'Z=4 (Red+Mixer)', 5: 'Z=5 (Sun→Frz)' },
             y1: [
               { x: 1, z: 1, label: 'Gold Gen', sub: 'Raw Gold', dir: '→', kind: 'gen', branch: 'core' },
               { x: 2, z: 1, label: 'Crusher', sub: 'Gold Dust', dir: '→', kind: 'machine', branch: 'core' },
-              { x: 3, z: 1, label: 'Smelter', sub: 'Gold Ingot', dir: '→', kind: 'machine', branch: 'core' },
-              { x: 4, z: 1, label: 'Esteira Junç.', sub: 'Gold+Scrap', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 5, z: 1, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '→', kind: 'machine', branch: 'core' },
-              { x: 6, z: 1, label: 'Esteira Junç.', sub: 'Ing+Dia', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 7, z: 1, label: 'Assembler #2', sub: 'Neth. Core', dir: '→', kind: 'machine', branch: 'core' },
-              { x: 8, z: 1, label: 'Esteira', sub: 'Leva Core', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 9, z: 1, label: 'Esteira', sub: 'Desce Core', dir: '↓', kind: 'belt', branch: 'belt' },
+              { x: 3, z: 1, label: 'Smelter', sub: 'Esq. Assem#1', dir: '→', kind: 'machine', branch: 'core' },
+              { x: 4, z: 1, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '→', kind: 'machine', branch: 'core' },
+              { x: 5, z: 1, label: 'Assembler #2', sub: 'Neth. Core', dir: '→', kind: 'machine', branch: 'core' },
+              { x: 6, z: 1, label: 'Esteira', sub: 'Só Core', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 7, z: 1, label: 'Esteira', sub: 'Só Core', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 8, z: 1, label: 'Esteira', sub: 'Só Core', dir: '↓', kind: 'belt', branch: 'belt' },
               { x: 2, z: 2, label: 'Neth. Gen', sub: 'Anc. Debris', dir: '→', kind: 'gen', branch: 'core' },
               { x: 3, z: 2, label: 'Crusher', sub: 'Debris Dust', dir: '→', kind: 'machine', branch: 'core' },
-              { x: 4, z: 2, label: 'Smelter', sub: 'Neth. Scrap', dir: '↑', kind: 'machine', branch: 'core' },
-              { x: 6, z: 2, label: 'Diamond Gen', sub: 'Diamond', dir: '↑', kind: 'gen', branch: 'core' },
-              { x: 9, z: 2, label: 'Esteira', sub: 'Desce Core', dir: '↓', kind: 'belt', branch: 'belt' },
+              { x: 4, z: 2, label: 'Smelter', sub: 'Baixo Assem#1', dir: '↑', kind: 'machine', branch: 'core' },
+              { x: 5, z: 2, label: 'Diamond Gen', sub: 'Baixo Assem#2', dir: '↑', kind: 'gen', branch: 'core' },
+              { x: 8, z: 2, label: 'Esteira', sub: 'Topo Fab', dir: '↓', kind: 'belt', branch: 'belt' },
               { x: 1, z: 3, label: 'Copper Gen', sub: 'Raw Copper', dir: '→', kind: 'gen', branch: 'bat1' },
               { x: 2, z: 3, label: 'Crusher', sub: 'Copper Dust', dir: '→', kind: 'machine', branch: 'bat1' },
               { x: 3, z: 3, label: 'Smelter', sub: 'Copper Ingot', dir: '→', kind: 'machine', branch: 'bat1' },
-              { x: 4, z: 3, label: 'Press', sub: 'Copper Plate', dir: '→', kind: 'machine', branch: 'bat1' },
-              { x: 5, z: 3, label: 'Esteira Junç.', sub: 'Plt+Red', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 6, z: 3, label: 'Assembler #3', sub: 'Battery', dir: '→', kind: 'machine', branch: 'bat1' },
-              { x: 7, z: 3, label: 'Charger', sub: 'Charged Bat.', dir: '→', kind: 'machine', branch: 'bat1' },
-              { x: 8, z: 3, label: 'Splitter', sub: 'Divide Bat.', dir: '→↓', kind: 'splitter', branch: 'splitter' },
-              { x: 9, z: 3, label: 'Esteira Junç.', sub: '3 Peças FR', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 10, z: 3, label: 'Fabricator', sub: 'Fusion R.', dir: '→', kind: 'final', branch: 'final' },
-              { x: 5, z: 4, label: 'Redstone Gen', sub: 'Redstone', dir: '↑', kind: 'gen', branch: 'bat1' },
-              { x: 8, z: 4, label: 'Esteira Junç.', sub: 'Bat+Sun', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 9, z: 4, label: 'Mixer', sub: 'Plasma', dir: '↑', kind: 'machine', branch: 'plasma' },
-              { x: 6, z: 5, label: 'Sun Gen', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
-              { x: 7, z: 5, label: 'Freezer', sub: 'Frozen Sun', dir: '→', kind: 'machine', branch: 'plasma' },
-              { x: 8, z: 5, label: 'Esteira', sub: 'Sobe Sun', dir: '↑', kind: 'belt', branch: 'belt' },
+              { x: 4, z: 3, label: 'Press', sub: 'Esq. Assem#3', dir: '→', kind: 'machine', branch: 'bat1' },
+              { x: 5, z: 3, label: 'Assembler #3', sub: 'Battery (2 lad)', dir: '→', kind: 'machine', branch: 'bat1' },
+              { x: 6, z: 3, label: 'Charger', sub: 'Charged Bat.', dir: '→', kind: 'machine', branch: 'bat1' },
+              { x: 7, z: 3, label: 'Splitter Bat.', sub: 'Só Bat (→↓)', dir: '→↓', kind: 'splitter', branch: 'splitter' },
+              { x: 8, z: 3, label: 'Fabricator', sub: 'FR (3 lados)', dir: '→', kind: 'final', branch: 'final' },
+              { x: 5, z: 4, label: 'Redstone Gen', sub: 'Baixo Assem#3', dir: '↑', kind: 'gen', branch: 'bat1' },
+              { x: 7, z: 4, label: 'Mixer', sub: 'Plasma (2 lad)', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 8, z: 4, label: 'Esteira', sub: 'Baixo Fab', dir: '↑', kind: 'belt', branch: 'belt' },
+              { x: 5, z: 5, label: 'Sun Gen', sub: 'Sun Shard', dir: '→', kind: 'gen', branch: 'plasma' },
+              { x: 6, z: 5, label: 'Freezer', sub: 'Frozen Sun', dir: '→', kind: 'machine', branch: 'plasma' },
+              { x: 7, z: 5, label: 'Esteira', sub: 'Baixo Mixer', dir: '↑', kind: 'belt', branch: 'belt' },
             ],
             y6: [],
             tips: [
-              { title: 'Splitter em (8,3)', text: 'Divide a Charged Battery pra frente (9,3 → Fabricator) e pra baixo (8,4 → Mixer), economizando 6 máquinas inteiras!' },
-              { title: 'Ideal pros seus 4 Sun sobrando', text: 'Coloque seus 4 Sun Generators extras entrando em (6,5) — 1 Freezer Mk8 aguenta até 26 Sun Generators!' },
-              { title: 'Peça da Time Machine', text: 'Já fica pronto se quiser evoluir depois.' },
+              { title: 'ZERO Esteiras Misturadas!', text: 'Splitter (7,3) só divide Charged Battery: → entra na ESQUERDA do Fabricator (8,3) e ↓ entra no TOPO do Mixer (7,4)! Core entra no TOPO e Plasma por BAIXO do Fabricator!' },
+              { title: 'Ideal pros seus 4 Sun sobrando', text: 'Coloque seus 4 Sun Generators extras entrando na esteira antes do Freezer (6,5)!' },
+              { title: 'Peça da Time Machine', text: 'Já fica pronto e 100% anti-travamento!' },
             ],
           },
         ],
@@ -1687,44 +1705,43 @@
         ],
         versions: [
           {
-            id: 'v1', name: '🟢 Planta 5 × 8 (Universal)', tag: '0 Splitters • 0 Droppers', profile: 'base',
-            desc: 'Toda junção acontece por trás via 1 bloco de esteira.',
+            id: 'v1', name: '🟢 Planta 5 × 8 (Anti-Travamento)', tag: '0 Splitters • 0 Droppers • ZERO Mistura', profile: 'base',
+            desc: 'Cada ingrediente entra por um lado exclusivo da máquina — ZERO esteiras misturadas!',
             rows: 5, cols: 8, rowNames: { 1: 'Z=1 (Ouro)', 2: 'Z=2 (Debris)', 3: 'Z=3 (Motor→Jet)', 4: 'Z=4 (Aço+Laser)', 5: 'Z=5 (Ferro+Dia)' },
             y1: [
               { x: 4, z: 1, label: 'Gold Gen', sub: 'Raw Gold', dir: '→', kind: 'gen', branch: 'netherite' },
               { x: 5, z: 1, label: 'Crusher', sub: 'Gold Dust', dir: '→', kind: 'machine', branch: 'netherite' },
-              { x: 6, z: 1, label: 'Smelter', sub: 'Gold Ingot', dir: '↓', kind: 'machine', branch: 'netherite' },
+              { x: 6, z: 1, label: 'Smelter', sub: 'Topo Assem#1', dir: '↓', kind: 'machine', branch: 'netherite' },
               { x: 3, z: 2, label: 'Neth. Gen', sub: 'Anc. Debris', dir: '→', kind: 'gen', branch: 'netherite' },
               { x: 4, z: 2, label: 'Crusher', sub: 'Debris Dust', dir: '→', kind: 'machine', branch: 'netherite' },
-              { x: 5, z: 2, label: 'Smelter', sub: 'Neth. Scrap', dir: '→', kind: 'machine', branch: 'netherite' },
-              { x: 6, z: 2, label: 'Esteira Junç.', sub: 'Gold+Scrap', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 7, z: 2, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '↓', kind: 'machine', branch: 'netherite' },
+              { x: 5, z: 2, label: 'Smelter', sub: 'Esq. Assem#1', dir: '→', kind: 'machine', branch: 'netherite' },
+              { x: 6, z: 2, label: 'Assembler #1', sub: 'Neth. Ingot', dir: '→', kind: 'machine', branch: 'netherite' },
+              { x: 7, z: 2, label: 'Esteira', sub: 'Topo Fab', dir: '↓', kind: 'belt', branch: 'belt' },
               { x: 1, z: 3, label: 'Copper Gen', sub: 'Raw Copper', dir: '→', kind: 'gen', branch: 'motor' },
               { x: 2, z: 3, label: 'Crusher', sub: 'Copper Dust', dir: '→', kind: 'machine', branch: 'motor' },
               { x: 3, z: 3, label: 'Smelter', sub: 'Copper Ingot', dir: '→', kind: 'machine', branch: 'motor' },
-              { x: 4, z: 3, label: 'Wire Mill', sub: 'Copper Wire', dir: '→', kind: 'machine', branch: 'motor' },
-              { x: 5, z: 3, label: 'Esteira Junç.', sub: 'Wire+Beam', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 6, z: 3, label: 'Assembler #2', sub: 'Motor', dir: '→', kind: 'machine', branch: 'motor' },
-              { x: 7, z: 3, label: 'Esteira Junç.', sub: '3 Peças Jet', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 8, z: 3, label: 'Fabricator', sub: 'Jetpack', dir: '→', kind: 'final', branch: 'final' },
-              { x: 2, z: 4, label: 'Coal Gen', sub: 'Coal', dir: '→', kind: 'gen', branch: 'motor' },
-              { x: 3, z: 4, label: 'Esteira Junç.', sub: 'Coal+Iron', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 4, z: 4, label: 'Alloy Furn.', sub: 'Steel', dir: '→', kind: 'machine', branch: 'motor' },
-              { x: 5, z: 4, label: 'Press', sub: 'Steel Beam', dir: '↑', kind: 'machine', branch: 'motor' },
-              { x: 7, z: 4, label: 'Assembler #3', sub: 'Laser', dir: '↑', kind: 'machine', branch: 'laser' },
-              { x: 8, z: 4, label: 'Quartz Gen', sub: 'Quartz', dir: '↓', kind: 'gen', branch: 'laser' },
+              { x: 4, z: 3, label: 'Wire Mill', sub: 'Esq. Assem#2', dir: '→', kind: 'machine', branch: 'motor' },
+              { x: 5, z: 3, label: 'Assembler #2', sub: 'Motor (2 lad)', dir: '→', kind: 'machine', branch: 'motor' },
+              { x: 6, z: 3, label: 'Esteira', sub: 'Esq. Fab', dir: '→', kind: 'belt', branch: 'belt' },
+              { x: 7, z: 3, label: 'Fabricator', sub: 'Jetpack (3 lad)', dir: '→', kind: 'final', branch: 'final' },
+              { x: 2, z: 4, label: 'Coal Gen', sub: 'Esq. Alloy', dir: '→', kind: 'gen', branch: 'motor' },
+              { x: 3, z: 4, label: 'Alloy Furn.', sub: 'Steel (2 lad)', dir: '→', kind: 'machine', branch: 'motor' },
+              { x: 4, z: 4, label: 'Press', sub: 'Steel Beam', dir: '→', kind: 'machine', branch: 'motor' },
+              { x: 5, z: 4, label: 'Esteira', sub: 'Baixo Assem#2', dir: '↑', kind: 'belt', branch: 'belt' },
+              { x: 7, z: 4, label: 'Assembler #3', sub: 'Laser → Fab', dir: '↑', kind: 'machine', branch: 'laser' },
+              { x: 8, z: 4, label: 'Press', sub: 'Dir. Assem#3', dir: '←', kind: 'machine', branch: 'laser' },
               { x: 1, z: 5, label: 'Iron Gen', sub: 'Raw Iron', dir: '→', kind: 'gen', branch: 'motor' },
               { x: 2, z: 5, label: 'Crusher', sub: 'Iron Dust', dir: '→', kind: 'machine', branch: 'motor' },
-              { x: 3, z: 5, label: 'Smelter', sub: 'Iron Ingot', dir: '↑', kind: 'machine', branch: 'motor' },
+              { x: 3, z: 5, label: 'Smelter', sub: 'Baixo Alloy', dir: '↑', kind: 'machine', branch: 'motor' },
               { x: 5, z: 5, label: 'Diamond Gen', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'laser' },
               { x: 6, z: 5, label: 'Gem Cutter', sub: 'Cut Diamond', dir: '→', kind: 'machine', branch: 'laser' },
-              { x: 7, z: 5, label: 'Esteira Junç.', sub: 'Lens+Diam', dir: '↑', kind: 'belt', branch: 'belt' },
-              { x: 8, z: 5, label: 'Press', sub: 'Quartz Lens', dir: '←', kind: 'machine', branch: 'laser' },
+              { x: 7, z: 5, label: 'Esteira', sub: 'Baixo Assem#3', dir: '↑', kind: 'belt', branch: 'belt' },
+              { x: 8, z: 5, label: 'Quartz Gen', sub: 'Quartz', dir: '↑', kind: 'gen', branch: 'laser' },
             ],
             y6: [],
             tips: [
+              { title: 'ZERO Esteiras Misturadas!', text: 'Assem #1 (Topo+Esq), Alloy (Esq+Baixo), Assem #2 (Esq+Baixo), Assem #3 (Baixo+Dir) e Fabricator (Topo+Esq+Baixo)!' },
               { title: '100% no chão', text: 'Zero Droppers e zero Splitters.' },
-              { title: 'Base de Rocket / Space Suit', text: 'Saída limpa em (8,3).' },
               { title: 'Para dinheiro', text: 'Warp Core rende muito mais por bloco!' },
             ],
           },
@@ -1777,24 +1794,21 @@
         ],
         versions: [
           {
-            id: 'v1', name: '🟠 Mapa Modular (4 Zonas → Mega Builder)', tag: '18 ger. • 43 máq.', profile: 'base',
-            desc: 'Encaixe os sub-módulos prontos (Warp Core + Fusion Reactor + Clock + Charged Void) na entrada do Mega Builder.',
-            rows: 4, cols: 4, rowNames: { 1: 'Zona 1 (Clock)', 2: 'Zona 2 (Void→MB)', 3: 'Zona 3 (Warp C.)', 4: 'Zona 4 (Fusion)' },
+            id: 'v1', name: '🟠 Mapa Modular (3 Lados no Mega Builder)', tag: '18 ger. • 43 máq.', profile: 'base',
+            desc: 'Entre nos 3 lados livres do Mega Builder (Topo, Esquerda e Baixo) — nunca jogue as 4 peças numa esteira só!',
+            rows: 3, cols: 3, rowNames: { 1: 'Z=1 (Topo MB)', 2: 'Z=2 (Esq.→MB)', 3: 'Z=3 (Baixo MB)' },
             y1: [
-              { x: 1, z: 1, label: 'Clock (2g+4m)', sub: 'Clock', dir: '→', kind: 'machine', branch: 'tm1' },
-              { x: 2, z: 1, label: 'Esteira', sub: 'Desce', dir: '↓', kind: 'belt', branch: 'belt' },
-              { x: 1, z: 2, label: 'Void → Charger', sub: 'Charged Void', dir: '→', kind: 'machine', branch: 'tm1' },
-              { x: 2, z: 2, label: 'Esteira Junç.', sub: '4 peças', dir: '→', kind: 'belt', branch: 'belt' },
-              { x: 3, z: 2, label: 'Mega Builder', sub: 'Time Machine', dir: '→', kind: 'final', branch: 'final' },
-              { x: 1, z: 3, label: 'Sub: Warp Core', sub: 'Planta 5×11', dir: '→', kind: 'machine', branch: 'tm2' },
-              { x: 2, z: 3, label: 'Esteira', sub: 'Sobe', dir: '↑', kind: 'belt', branch: 'belt' },
-              { x: 1, z: 4, label: 'Sub: Fusion R.', sub: 'Planta 5×10', dir: '→', kind: 'machine', branch: 'tm2' },
-              { x: 2, z: 4, label: 'Esteira', sub: 'Sobe', dir: '↑', kind: 'belt', branch: 'belt' },
+              { x: 1, z: 1, label: 'Sub: Warp Core', sub: 'Planta 5×9', dir: '→', kind: 'machine', branch: 'tm2' },
+              { x: 2, z: 1, label: 'Esteira', sub: 'Topo MB', dir: '↓', kind: 'belt', branch: 'belt' },
+              { x: 1, z: 2, label: 'Void + Clock', sub: 'Lado Esq. MB', dir: '→', kind: 'machine', branch: 'tm1' },
+              { x: 2, z: 2, label: 'Mega Builder', sub: 'Time Machine', dir: '→', kind: 'final', branch: 'final' },
+              { x: 1, z: 3, label: 'Sub: Fusion R.', sub: 'Planta 5×8', dir: '→', kind: 'machine', branch: 'tm2' },
+              { x: 2, z: 3, label: 'Esteira', sub: 'Baixo MB', dir: '↑', kind: 'belt', branch: 'belt' },
             ],
             y6: [],
             tips: [
-              { title: 'Limitada pelo Void ($15T)', text: 'Com apenas 1 Void, rende menos que 1 Warp Core Turbo. Só escale quando Void ficar barato!' },
-              { title: 'Mega Builder caro de upar', text: 'Mk 4 custa $2T e Mk 5 custa $18T.' },
+              { title: 'Regra Anti-Travamento no Mega Builder', text: 'O Mega Builder tem 3 lados de entrada: deixe Warp Core no TOPO, Fusion Reactor em BAIXO, e iguale a taxa de Clock + Charged Void na ESQUERDA (mesmo ritmo)!' },
+              { title: 'Limitada pelo Void ($15T)', text: 'Com apenas 1 Void, rende menos que 1 Warp Core Compacta. Só escale quando Void ficar barato!' },
               { title: 'Clique na Árvore', text: 'Na aba 2 você pode clicar em Warp Core / Fusion Reactor para abrir a planta exata de cada sub-módulo.' },
             ],
           },
@@ -1837,19 +1851,18 @@
         },
         chrono: [{ step: 'Resumo', title: 'Jetpack + Moon Glass + Hard Steel → Fabricator', color: 'var(--chart-2)', desc: 'Só monte se for caminho para Moon Base.', items: ['Hard Steel = Iron+Coal → Alloy → Press → Freezer.'] }],
         versions: [{
-          id: 'v1', name: 'Mapa Modular (3 Zonas)', tag: '10 ger. • 25 máq.', profile: 'base', desc: 'Ligue Jetpack + Moon Glass + Hard Steel no Fabricator.',
-          rows: 3, cols: 3, rowNames: { 1: 'Jetpack', 2: 'Moon→Fab', 3: 'Hard Steel' },
+          id: 'v1', name: 'Mapa Modular (3 Lados — Zero Mistura)', tag: '10 ger. • 25 máq.', profile: 'base', desc: 'Cada peça entra por um lado do Fabricator (Topo, Esquerda e Baixo) — impossível travar!',
+          rows: 3, cols: 2, rowNames: { 1: 'Jetpack (Topo)', 2: 'Moon→Fab', 3: 'Hard Steel (Baixo)' },
           y1: [
             { x: 1, z: 1, label: 'Sub: Jetpack', sub: '5×8', dir: '→', kind: 'machine', branch: 'ss' },
-            { x: 2, z: 1, label: 'Esteira', sub: 'Desce', dir: '↓', kind: 'belt', branch: 'belt' },
-            { x: 1, z: 2, label: 'Moon Glass', sub: '1×3', dir: '→', kind: 'machine', branch: 'ss' },
-            { x: 2, z: 2, label: 'Esteira Junç.', sub: '3 peças', dir: '→', kind: 'belt', branch: 'belt' },
-            { x: 3, z: 2, label: 'Fabricator', sub: 'Space Suit', dir: '→', kind: 'final', branch: 'final' },
+            { x: 2, z: 1, label: 'Esteira', sub: 'Topo Fab', dir: '↓', kind: 'belt', branch: 'belt' },
+            { x: 1, z: 2, label: 'Moon Glass', sub: 'Esq. Fab', dir: '→', kind: 'machine', branch: 'ss' },
+            { x: 2, z: 2, label: 'Fabricator', sub: 'Space Suit', dir: '→', kind: 'final', branch: 'final' },
             { x: 1, z: 3, label: 'Hard Steel', sub: 'Freezer', dir: '→', kind: 'machine', branch: 'ss' },
-            { x: 2, z: 3, label: 'Esteira', sub: 'Sobe', dir: '↑', kind: 'belt', branch: 'belt' },
+            { x: 2, z: 3, label: 'Esteira', sub: 'Baixo Fab', dir: '↑', kind: 'belt', branch: 'belt' },
           ],
           y6: [],
-          tips: [{ title: 'Dica', text: 'Para ganhar dinheiro, Warp Core é menor e paga 2,6× mais.' }],
+          tips: [{ title: 'Dica', text: '3 lados separados no Fabricator (2,2). Para dinheiro, Warp Core é menor e paga 2,6× mais.' }],
         }],
         shopping: {
           gens: [{ qty: 2, name: 'Coal Generator', where: 'Jet+HS' }, { qty: 2, name: 'Iron Generator', where: 'Jet+HS' }, { qty: 1, name: 'Copper Generator', where: 'Jet' }, { qty: 1, name: 'Gold Generator', where: 'Jet' }, { qty: 1, name: 'Quartz Generator', where: 'Jet' }, { qty: 1, name: 'Diamond Generator', where: 'Jet' }, { qty: 1, name: 'Netherite Generator', where: 'Jet' }, { qty: 1, name: 'Moon Generator', where: 'Moon Glass' }],
@@ -1876,16 +1889,15 @@
         },
         chrono: [{ step: 'Resumo', title: 'Só para Moon Base', color: 'var(--chart-2)', desc: 'Teleporter paga quase o mesmo com 4× menos blocos.', items: ['Steel Beam + Jetpack + Satellite → Fabricator.'] }],
         versions: [{
-          id: 'v1', name: 'Mapa Modular (3 Zonas)', tag: '20 ger. • 49 máq.', profile: 'base', desc: 'Ligue Steel Beam + Jetpack + Satellite no Fabricator.',
-          rows: 3, cols: 3, rowNames: { 1: 'Steel B.', 2: 'Jet→Fab', 3: 'Satellite' },
+          id: 'v1', name: 'Mapa Modular (3 Lados — Zero Mistura)', tag: '20 ger. • 49 máq.', profile: 'base', desc: 'Cada peça entra por um lado do Fabricator (Topo, Esquerda e Baixo) — impossível travar!',
+          rows: 3, cols: 2, rowNames: { 1: 'Steel B. (Topo)', 2: 'Jet→Fab', 3: 'Sat. (Baixo)' },
           y1: [
             { x: 1, z: 1, label: 'Steel Beam', sub: 'Coal+Iron', dir: '→', kind: 'machine', branch: 'rk' },
-            { x: 2, z: 1, label: 'Esteira', sub: 'Desce', dir: '↓', kind: 'belt', branch: 'belt' },
-            { x: 1, z: 2, label: 'Sub: Jetpack', sub: '5×8', dir: '→', kind: 'machine', branch: 'rk' },
-            { x: 2, z: 2, label: 'Esteira Junç.', sub: '3 peças', dir: '→', kind: 'belt', branch: 'belt' },
-            { x: 3, z: 2, label: 'Fabricator', sub: 'Rocket', dir: '→', kind: 'final', branch: 'final' },
+            { x: 2, z: 1, label: 'Esteira', sub: 'Topo Fab', dir: '↓', kind: 'belt', branch: 'belt' },
+            { x: 1, z: 2, label: 'Sub: Jetpack', sub: 'Esq. Fab', dir: '→', kind: 'machine', branch: 'rk' },
+            { x: 2, z: 2, label: 'Fabricator', sub: 'Rocket', dir: '→', kind: 'final', branch: 'final' },
             { x: 1, z: 3, label: 'Sub: Satellite', sub: '11 ger.', dir: '→', kind: 'machine', branch: 'rk' },
-            { x: 2, z: 3, label: 'Esteira', sub: 'Sobe', dir: '↑', kind: 'belt', branch: 'belt' },
+            { x: 2, z: 3, label: 'Esteira', sub: 'Baixo Fab', dir: '↑', kind: 'belt', branch: 'belt' },
           ],
           y6: [],
           tips: [{ title: 'Evite para farm de lucro', text: 'Use Warp Core ou Black Hole.' }],
@@ -1916,18 +1928,15 @@
         },
         chrono: [{ step: 'Aviso', title: 'Só construa para o Pocket Universe', color: 'var(--chart-1)', desc: 'Para lucrar, seus 5 Moon em Moon Glass (2 máquinas) são muito melhores.', items: ['Robot + Rocket + Moon Glass + Space Suit → Mega Builder.'] }],
         versions: [{
-          id: 'v1', name: 'Mapa Modular (4 Zonas)', tag: '39 ger. • ~76 máq.', profile: 'base', desc: 'Separe em 4 zonas entrando no Mega Builder.',
-          rows: 4, cols: 3, rowNames: { 1: 'Robot', 2: 'Moon→MB', 3: 'Rocket', 4: 'Space Suit' },
+          id: 'v1', name: 'Mapa Modular (3 Lados no Mega Builder)', tag: '39 ger. • ~76 máq.', profile: 'base', desc: 'Entre pelos 3 lados livres do Mega Builder — nunca misture todas as 4 peças numa esteira só!',
+          rows: 3, cols: 2, rowNames: { 1: 'Rocket (Topo)', 2: 'Robot+Moon→MB', 3: 'Space S. (Baixo)' },
           y1: [
-            { x: 1, z: 1, label: 'Sub: Robot', sub: '7 ger.', dir: '→', kind: 'machine', branch: 'mb' },
-            { x: 2, z: 1, label: 'Esteira', sub: 'Desce', dir: '↓', kind: 'belt', branch: 'belt' },
-            { x: 1, z: 2, label: 'Moon Glass', sub: '1×3', dir: '→', kind: 'machine', branch: 'mb' },
-            { x: 2, z: 2, label: 'Esteira Junç.', sub: '4 peças', dir: '→', kind: 'belt', branch: 'belt' },
-            { x: 3, z: 2, label: 'Mega Builder', sub: 'Moon Base', dir: '→', kind: 'final', branch: 'final' },
-            { x: 1, z: 3, label: 'Sub: Rocket', sub: '20 ger.', dir: '→', kind: 'machine', branch: 'mb' },
-            { x: 2, z: 3, label: 'Esteira', sub: 'Sobe', dir: '↑', kind: 'belt', branch: 'belt' },
-            { x: 1, z: 4, label: 'Sub: Space Suit', sub: '10 ger.', dir: '→', kind: 'machine', branch: 'mb' },
-            { x: 2, z: 4, label: 'Esteira', sub: 'Sobe', dir: '↑', kind: 'belt', branch: 'belt' },
+            { x: 1, z: 1, label: 'Sub: Rocket', sub: '20 ger.', dir: '→', kind: 'machine', branch: 'mb' },
+            { x: 2, z: 1, label: 'Esteira', sub: 'Topo MB', dir: '↓', kind: 'belt', branch: 'belt' },
+            { x: 1, z: 2, label: 'Robot + Moon', sub: 'Mesma taxa →', dir: '→', kind: 'machine', branch: 'mb' },
+            { x: 2, z: 2, label: 'Mega Builder', sub: 'Moon Base', dir: '→', kind: 'final', branch: 'final' },
+            { x: 1, z: 3, label: 'Sub: Space Suit', sub: '10 ger.', dir: '→', kind: 'machine', branch: 'mb' },
+            { x: 2, z: 3, label: 'Esteira', sub: 'Baixo MB', dir: '↑', kind: 'belt', branch: 'belt' },
           ],
           y6: [],
           tips: [{ title: 'Evite para farm de dinheiro', text: 'Black Hole paga mais com 8× menos geradores!' }],
@@ -1956,22 +1965,22 @@
           ],
           edges: [['pu1','pu_fin'],['pu2','pu_fin'],['pu3','pu_fin'],['pu4','pu_fin']],
         },
-        chrono: [{ step: 'Estratégia', title: '1 Sub-fábrica por Andar (Y=1, 6, 11, 16)', color: 'var(--chart-4)', desc: 'Desça os 3 andares superiores via Dropper até a esteira de junção do Mega Builder no térreo.', items: ['Clique em qualquer sub-fábrica na árvore acima para abrir sua planta exata!'] }],
+        chrono: [{ step: 'Estratégia', title: '1 Sub-fábrica por Andar (Y=1, 6, 11, 16)', color: 'var(--chart-4)', desc: 'Desça os andares superiores via Dropper em 3 lados separados do Mega Builder no térreo (nunca jogue as 4 peças numa esteira só!).', items: ['Clique em qualquer sub-fábrica na árvore acima para abrir sua planta exata!'] }],
         versions: [{
-          id: 'v1', name: 'Mapa em 4 Andares (Y=1, 6, 11, 16)', tag: '63 ger. • 3 Droppers', profile: 'base', desc: 'Cada sub-fábrica num andar limpo descendo pro Mega Builder final.',
+          id: 'v1', name: 'Mapa em 4 Andares (3 Lados no Mega Builder)', tag: '63 ger. • 3 Droppers', profile: 'base', desc: 'Cada sub-fábrica num andar descendo por lados separados do Mega Builder final.',
           rows: 4, cols: 3, rowNames: { 1: 'Y=16 (Gal+BH)', 2: 'Y=11 (Time M.)', 3: 'Y=6 (Moon B.)', 4: 'Y=1 (Final)' },
           y1: [
             { x: 1, z: 1, label: 'Galaxy + Black H.', sub: 'Andar 4', dir: '→', kind: 'machine', branch: 'pu' },
-            { x: 2, z: 1, label: 'Dropper ⬇', sub: 'Desce', dir: '⬇', kind: 'dropper', branch: 'dropper' },
+            { x: 2, z: 1, label: 'Dropper ⬇', sub: 'Lado Esq. MB', dir: '⬇', kind: 'dropper', branch: 'dropper' },
             { x: 1, z: 2, label: 'Time Machine', sub: 'Andar 3', dir: '→', kind: 'machine', branch: 'pu' },
-            { x: 2, z: 2, label: 'Dropper ⬇', sub: 'Desce', dir: '⬇', kind: 'dropper', branch: 'dropper' },
+            { x: 2, z: 2, label: 'Dropper ⬇', sub: 'Topo MB', dir: '⬇', kind: 'dropper', branch: 'dropper' },
             { x: 1, z: 3, label: 'Moon Base', sub: 'Andar 2', dir: '→', kind: 'machine', branch: 'pu' },
-            { x: 2, z: 3, label: 'Dropper ⬇', sub: 'Desce', dir: '⬇', kind: 'dropper', branch: 'dropper' },
-            { x: 2, z: 4, label: 'Esteira Junç.', sub: '4 peças', dir: '→', kind: 'belt', branch: 'belt' },
+            { x: 2, z: 3, label: 'Dropper ⬇', sub: 'Baixo MB', dir: '⬇', kind: 'dropper', branch: 'dropper' },
+            { x: 2, z: 4, label: '3 Esteiras Sep.', sub: 'Topo/Esq/Baixo', dir: '→', kind: 'belt', branch: 'belt' },
             { x: 3, z: 4, label: 'Mega Builder', sub: 'Pocket Univ.', dir: '→', kind: 'final', branch: 'final' },
           ],
           y6: [],
-          tips: [{ title: 'End-Game final', text: 'Só comece quando tiver Galaxy, 2 Void, 2 Sun e Mega Builder upado.' }],
+          tips: [{ title: 'End-Game final', text: 'Desça os Droppers em 3 lados diferentes do Mega Builder (nunca tudo na mesma esteira!).' }],
         }],
         shopping: {
           gens: [
@@ -2120,10 +2129,11 @@
         const belts = (version.y1.filter(c => c.kind === 'belt' || c.kind === 'drop_belt').length + version.y6.filter(c => c.kind === 'belt').length) * scale;
         const droppers = version.y6.filter(c => c.kind === 'dropper').length * scale;
         const splitters = version.y1.filter(c => c.kind === 'splitter').length * scale;
-        return { rate, profitMin: rate * 20 * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts, droppers, splitters, optCount, optOut, bottlenecks, speedBottlenecks };
+        const lifts = version.y1.filter(c => c.kind === 'lift').length * scale;
+        return { rate, profitMin: rate * 20 * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts, droppers, splitters, lifts, optCount, optOut, bottlenecks, speedBottlenecks };
       }
 
-      // Backward pass for zero_split or turbo_split
+      // Backward pass for zero_split or turbo_2x / turbo_split
       if (finalNode.kind === 'gen' && pOf[finalNode.id].length === 0) {
         optCrafts[finalNode.id] = scale; optOut[finalNode.id] = scale; optCount[finalNode.id] = scale;
       } else {
@@ -2131,7 +2141,9 @@
         const maxC = scale * maxRootMult;
         const targetC = profile === 'zero_split'
           ? Math.min(maxC, scale * ft.speedMult)
-          : Math.min(maxC, scale * ft.speedMult * ft.bonusMult);
+          : profile === 'turbo_2x'
+            ? Math.min(maxC, scale * ft.speedMult * 2)
+            : Math.min(maxC, scale * ft.speedMult * ft.bonusMult);
         optCrafts[finalNode.id] = targetC;
         optOut[finalNode.id] = targetC * ft.bonusMult;
         optCount[finalNode.id] = Math.max(1, Math.ceil(targetC / ft.speedMult - 1e-9));
@@ -2170,8 +2182,9 @@
       const belts = (version.y1.filter(c => c.kind === 'belt' || c.kind === 'drop_belt').length + version.y6.filter(c => c.kind === 'belt').length) * scale;
       const droppers = version.y6.filter(c => c.kind === 'dropper').length * scale;
       const splitters = version.y1.filter(c => c.kind === 'splitter').length * scale;
+      const lifts = version.y1.filter(c => c.kind === 'lift').length * scale;
       const rate = optOut[finalNode.id];
-      return { rate, profitMin: rate * 20 * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts, droppers, splitters, optCount, optOut, bottlenecks: [], speedBottlenecks: [] };
+      return { rate, profitMin: rate * 20 * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts, droppers, splitters, lifts, optCount, optOut, bottlenecks: [], speedBottlenecks: [] };
     }
 
     function evaluateForAdvisor(recipe) {
@@ -2227,7 +2240,7 @@
 
     function getBranchColor(recipe, branch) {
       if (branch === 'final') return 'var(--success)';
-      if (branch === 'belt') return 'var(--chart-2)';
+      if (branch === 'belt' || branch === 'lift') return 'var(--chart-2)';
       if (branch === 'splitter') return 'var(--primary)';
       if (branch === 'dropper') return 'var(--chart-1)';
       return recipe.tree.branches[branch]?.color || 'var(--primary)';
@@ -2374,7 +2387,7 @@
       document.getElementById('kpi-profit-min').textContent = `${formatShortMoney(a.profitMin)} / min`;
       document.getElementById('kpi-rate').textContent = `${formatRate(a.rate)}/3s (${formatRate(a.rate * 20)}/min)`;
       document.getElementById('kpi-blocks').textContent = `${a.totalGens} ger. + ${a.totalMachs} máq.`;
-      document.getElementById('kpi-logistics').textContent = `${a.splitters} Splitter • ${a.droppers} Dropper • ${a.belts} Esteiras`;
+      document.getElementById('kpi-logistics').textContent = `${a.splitters} Split • ${a.droppers} Drop${a.lifts ? ` • ${a.lifts} Lift` : ''} • ${a.belts} Est.`;
       document.getElementById('kpi-cost').textContent = formatShortMoney(a.genCost);
       document.getElementById('kpi-payback').textContent = `Payback: ${formatFarmTime(a.genCost, Math.max(1, a.profitMin))}`;
       document.getElementById('kpi-area').textContent = `${ver.rows * currentScale} × ${ver.cols} (${ver.rows * ver.cols * currentScale}m²)`;
@@ -2400,12 +2413,14 @@
             const isBelt = blk.kind === 'belt' || blk.kind === 'drop_belt';
             const isSplit = blk.kind === 'splitter';
             const isDrop = blk.kind === 'dropper';
-            const borderCol = isSplit ? 'var(--primary)' : (isDrop || blk.kind === 'drop_belt') ? 'var(--chart-1)' : col;
-            const bgAlpha = isSplit || isDrop ? '22%' : isBelt ? '13%' : '10%';
+            const isLift = blk.kind === 'lift';
+            const isSeller = blk.kind === 'seller';
+            const borderCol = isSplit ? 'var(--primary)' : (isDrop || blk.kind === 'drop_belt') ? 'var(--chart-1)' : isLift ? 'var(--chart-2)' : isSeller ? 'var(--success)' : col;
+            const bgAlpha = (isSplit || isDrop || isLift || isSeller) ? '22%' : isBelt ? '13%' : '10%';
             html += `
               <td class="p-1">
                 <div class="rounded-lg border p-1.5 min-w-[108px] h-[60px] flex flex-col justify-between"
-                  style="border-color: ${borderCol}; border-width: ${isSplit || isDrop ? '2px' : '1px'}; border-left-width: 4px; border-style: ${isBelt ? 'dashed' : 'solid'}; background: color-mix(in srgb, ${borderCol} ${bgAlpha}, var(--background));">
+                  style="border-color: ${borderCol}; border-width: ${(isSplit || isDrop || isLift || isSeller) ? '2px' : '1px'}; border-left-width: 4px; border-style: ${isBelt ? 'dashed' : 'solid'}; background: color-mix(in srgb, ${borderCol} ${bgAlpha}, var(--background));">
                   <div class="flex items-center justify-between gap-1">
                     <span class="text-xs font-bold truncate" style="color: ${borderCol}" title="${blk.label}">${blk.label}</span>
                     <span class="text-xs font-black leading-none px-1 py-0.5 rounded bg-[var(--background)]/85">${blk.dir}</span>
@@ -2458,10 +2473,11 @@
       document.getElementById('floor-y1-box').classList.toggle('hidden', hasY6 && floorView === 'y6');
       document.getElementById('floor-y6-box').classList.toggle('hidden', !hasY6 || floorView === 'y1');
 
-      document.getElementById('bp-grid-y1').innerHTML = renderGridTable(r, ver.rows, ver.cols, ver.rowNames, ver.y1, true);
+      document.getElementById('bp-grid-y1').innerHTML = renderGridTable(r, ver.rows, ver.cols, ver.rowNames, ver.y1, !ver.hasInlineSellers);
       if (hasY6) {
+        const y6Cols = Math.max(ver.cols, ...ver.y6.map(c => c.x));
         const y6RowNames = Object.fromEntries(Array.from({ length: ver.rows }, (_, i) => [i + 1, `Z=${i + 1} (Y=6)`]));
-        document.getElementById('bp-grid-y6').innerHTML = renderGridTable(r, ver.rows, ver.cols, y6RowNames, ver.y6, false);
+        document.getElementById('bp-grid-y6').innerHTML = renderGridTable(r, ver.rows, y6Cols, y6RowNames, ver.y6, false);
       }
 
       document.getElementById('bp-tips').innerHTML = ver.tips.map(t => `
@@ -2632,9 +2648,10 @@
         const qty = a.machTotals[m.name] || (m.qty * currentScale);
         return `<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold">${qty}×</td><td class="py-2 px-4 font-semibold">${m.name} <span class="font-mono text-[var(--muted-foreground)]">(Mk${savedState.upgrades[m.name] || 1})</span></td><td class="py-2 px-4 text-[var(--muted-foreground)]">${m.where}</td></tr>`;
       });
-      if (a.splitters > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold text-[var(--primary)]">${a.splitters}×</td><td class="py-2 px-4 font-semibold text-[var(--primary)]">Splitter ($300)</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Posição exata marcada em roxo no Andar 1 (Y=1)</td></tr>`);
+      if (a.splitters > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold text-[var(--primary)]">${a.splitters}×</td><td class="py-2 px-4 font-semibold text-[var(--primary)]">Splitter ($300)</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Posição exata marcada em roxo no Andar 1 (Y=1) — 1 único item por Splitter</td></tr>`);
+      if (a.lifts > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold" style="color:var(--chart-2)">${a.lifts}×</td><td class="py-2 px-4 font-semibold" style="color:var(--chart-2)">Lift ($3k)</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Posição exata marcada em azul no Andar 1 (Y=1) — ponte pro Y=6</td></tr>`);
       if (a.droppers > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold" style="color:var(--chart-1)">${a.droppers}×</td><td class="py-2 px-4 font-semibold" style="color:var(--chart-1)">Dropper ($1,5k)</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Posições exatas marcadas em laranja no Andar 2 (Y=6)</td></tr>`);
-      if (a.belts > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold">${a.belts}×</td><td class="py-2 px-4 font-semibold">Esteira</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Todas desenhadas na planta (Chão + Y=6)</td></tr>`);
+      if (a.belts > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold">${a.belts}×</td><td class="py-2 px-4 font-semibold">Esteira</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Todas desenhadas na planta (100% dedicadas, zero mistura!)</td></tr>`);
       document.getElementById('shop-mach-body').innerHTML = machRows.join('');
     }
 
@@ -2645,6 +2662,7 @@
       const machs = [
         ...r.shopping.machines.map(m => ({ id: 'm_' + m.name, qty: a.machTotals[m.name] || (m.qty * currentScale), name: `${m.name} Mk${savedState.upgrades[m.name] || 1}` })),
         ...(a.splitters > 0 ? [{ id: 'm_split', qty: a.splitters, name: 'Splitter' }] : []),
+        ...(a.lifts > 0 ? [{ id: 'm_lift', qty: a.lifts, name: 'Lift' }] : []),
         ...(a.droppers > 0 ? [{ id: 'm_drop', qty: a.droppers, name: 'Dropper' }] : []),
         ...(a.belts > 0 ? [{ id: 'm_belt', qty: a.belts, name: 'Esteira' }] : []),
       ];
