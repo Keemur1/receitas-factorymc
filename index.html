@@ -439,6 +439,7 @@
     @media (min-width: 640px) {
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+  
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -1645,7 +1646,7 @@
       } else {
         let nid = 0;
         nodes = []; edges = [];
-        const finalId = 'v0';
+        const finalId = fullDag.rootId;
         const pillars = recipe.inputs.map((inp, idx) => {
           const g = GEN_BY_ITEM[inp];
           const sub = RECIPE_BY_NAME[inp];
@@ -2048,7 +2049,7 @@
 
       const profile = version.profile || 'base';
       const optCount = {}, optOutMin = {};
-      let beltBottlenecks = [], machBottlenecks = [], genBottlenecks = [];
+      let beltBottlenecks = [], dropperBottlenecks = [], machBottlenecks = [], genBottlenecks = [];
       let peakBeltNeededMin = 0;
 
       if (profile === 'base' || recipe.isComposite) {
@@ -2067,14 +2068,15 @@
             const machCap = scale * ms.craftsMin;
             const actualCrafts = Math.min(beltInLimited, machCap);
             let outRate = actualCrafts * ms.bonusMult;
-            peakBeltNeededMin = Math.max(peakBeltNeededMin, rawMin, outRate);
-            // Output belt cap on final node if not inline Seller and uses belts
+            if (hasBeltsInBp) peakBeltNeededMin = Math.max(peakBeltNeededMin, rawMin / scale, (!hasInlineSellers || n.kind !== 'final') ? (outRate / scale) : 0);
             const outBeltCap = (!hasInlineSellers && n.kind === 'final' && hasBeltsInBp) ? (scale * belt.rateMin) : Infinity;
             if (outRate > outBeltCap * 1.01) {
-              beltBottlenecks.push({ where: `Saída de ${n.output}`, needMin: outRate / scale, haveMin: belt.rateMin, rec: recommendedBeltFor(outRate / scale) });
+              const needPerMod = outRate / scale;
+              beltBottlenecks.push({ where: `Saída de ${n.output}`, needMin: needPerMod, haveMin: belt.rateMin, rec: recommendedBeltFor(needPerMod), atMaxBelt: belt.id === 'lightspeed' });
               outRate = outBeltCap;
             } else if (rawMin > perLaneBeltCap * 1.01) {
-              beltBottlenecks.push({ where: `Entrada de ${n.output}`, needMin: rawMin / scale, haveMin: belt.rateMin, rec: recommendedBeltFor(rawMin / scale) });
+              const needPerMod = rawMin / scale;
+              beltBottlenecks.push({ where: `Entrada de ${n.output}`, needMin: needPerMod, haveMin: belt.rateMin, rec: recommendedBeltFor(needPerMod), atMaxBelt: belt.id === 'lightspeed' });
             }
             if (rawMin > machCap * 1.02) {
               machBottlenecks.push({ node: n, mk: ms.mk, inMin: rawMin, capMin: machCap });
@@ -2097,7 +2099,8 @@
         Object.entries(dag.machCounts).forEach(([mn, q]) => { const qty = q * scale; machTotals[mn] = qty; totalMachs += qty; });
         const rateMin = simOut[finalNode.id];
         const totalBoosters = totalGens * savedState.genBoosters + totalMachs * savedState.machBoosters;
-        return { rateMin, profitMin: rateMin * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts: bpBelts, droppers, splitters, lifts, totalBoosters, peakBeltNeededMin, recBelt: recommendedBeltFor(peakBeltNeededMin / Math.max(1, scale)), optCount, optOutMin, beltBottlenecks, machBottlenecks, genBottlenecks };
+        const recBelt = hasBeltsInBp ? recommendedBeltFor(peakBeltNeededMin) : null;
+        return { rateMin, profitMin: rateMin * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts: bpBelts, droppers, splitters, lifts, totalBoosters, peakBeltNeededMin, recBelt, optCount, optOutMin, beltBottlenecks, dropperBottlenecks, machBottlenecks, genBottlenecks };
       }
 
       // Backward optimization for zero_split (1× final machine full) or turbo_2x (2× final machines full)
@@ -2108,15 +2111,22 @@
       const perLaneBeltCap = hasBeltsInBp ? (scale * finalMult * belt.rateMin) : Infinity;
       const outBeltCap = (!hasInlineSellers && hasBeltsInBp) ? (scale * finalMult * belt.rateMin) : Infinity;
 
-      peakBeltNeededMin = Math.max(finalCraftsIdeal / Math.max(1, finalMult), finalOutIdeal / Math.max(1, finalMult));
+      if (hasBeltsInBp) {
+        peakBeltNeededMin = Math.max(
+          finalCraftsIdeal / (scale * finalMult),
+          !hasInlineSellers ? (finalOutIdeal / (scale * finalMult)) : 0
+        );
+      }
       let effectiveFinalCrafts = Math.min(finalCraftsIdeal, perLaneBeltCap);
       let effectiveFinalOut = effectiveFinalCrafts * ft.bonusMult;
       if (effectiveFinalOut > outBeltCap * 1.01) {
-        beltBottlenecks.push({ where: `Saída de ${finalNode.output}`, needMin: effectiveFinalOut / (scale * finalMult), haveMin: belt.rateMin, rec: recommendedBeltFor(effectiveFinalOut / (scale * finalMult)) });
+        const needPerLane = effectiveFinalOut / (scale * finalMult);
+        beltBottlenecks.push({ where: `Saída de ${finalNode.output}`, needMin: needPerLane, haveMin: belt.rateMin, rec: recommendedBeltFor(needPerLane), atMaxBelt: belt.id === 'lightspeed' });
         effectiveFinalOut = outBeltCap;
         effectiveFinalCrafts = effectiveFinalOut / ft.bonusMult;
       } else if (finalCraftsIdeal > perLaneBeltCap * 1.01) {
-        beltBottlenecks.push({ where: `Entrada de ${finalNode.output}`, needMin: finalCraftsIdeal / (scale * finalMult), haveMin: belt.rateMin, rec: recommendedBeltFor(finalCraftsIdeal / (scale * finalMult)) });
+        const needPerLane = finalCraftsIdeal / (scale * finalMult);
+        beltBottlenecks.push({ where: `Entrada de ${finalNode.output}`, needMin: needPerLane, haveMin: belt.rateMin, rec: recommendedBeltFor(needPerLane), atMaxBelt: belt.id === 'lightspeed' });
       }
 
       const optCrafts = {};
@@ -2128,20 +2138,44 @@
         if (n.id === finalNode.id) continue;
         const neededOut = optCrafts[cOf[n.id][0]];
         optOutMin[n.id] = neededOut;
-        peakBeltNeededMin = Math.max(peakBeltNeededMin, neededOut / scale);
+        const neededPerMod = neededOut / scale;
+        if (hasBeltsInBp) peakBeltNeededMin = Math.max(peakBeltNeededMin, neededPerMod);
         if (n.kind === 'gen') {
           optCrafts[n.id] = neededOut;
           optCount[n.id] = Math.max(scale, Math.ceil(neededOut / genRate - 1e-9));
-          if (droppers > 0 && neededOut > scale * dropperStats.rateMin * 1.01) {
-            beltBottlenecks.push({ where: `Dropper de ${n.output}`, needMin: neededOut / scale, haveMin: dropperStats.rateMin, rec: { name: `Dropper Mk ${Math.min(8, dropperStats.mk + 1)}`, rateMin: dropperStats.rateMin * 2 } });
+          // Only check Dropper cap for generators that actually have extra units in Y=6!
+          const extraGensPerMod = Math.max(0, (optCount[n.id] / scale) - 1);
+          const dropRatePerMod = extraGensPerMod * genRate;
+          if (droppers > 0 && extraGensPerMod > 0 && dropRatePerMod > dropperStats.rateMin * 1.01) {
+            let needMk = 8;
+            for (let i = 0; i < LOGI_MACHINES.Dropper.sec.length; i++) {
+              if (60 / LOGI_MACHINES.Dropper.sec[i] >= dropRatePerMod - 1e-6) { needMk = i + 1; break; }
+            }
+            dropperBottlenecks.push({ where: `Dropper de ${n.output}`, needMin: dropRatePerMod, haveMin: dropperStats.rateMin, needMk, atMax: dropperStats.mk >= 8 });
           }
         } else {
           const ms = getMachStats(n.machine);
           optCrafts[n.id] = neededOut / ms.bonusMult;
           optCount[n.id] = Math.max(scale, Math.ceil(optCrafts[n.id] / ms.craftsMin - 1e-9));
-          if (hasBeltsInBp && neededOut > scale * belt.rateMin * 1.01 && !(profile === 'turbo_2x' && cOf[n.id][0] === finalNode.id && neededOut <= scale * 2 * belt.rateMin * 1.01)) {
-            beltBottlenecks.push({ where: `Esteira de ${n.output}`, needMin: neededOut / scale, haveMin: belt.rateMin, rec: recommendedBeltFor(neededOut / scale) });
+          if (optCount[n.id] > scale) {
+            machBottlenecks.push({ node: n, mk: ms.mk, inMin: optCrafts[n.id], capMin: scale * ms.craftsMin });
           }
+          if (hasBeltsInBp && neededPerMod > belt.rateMin * 1.01) {
+            beltBottlenecks.push({ where: `Esteira de ${n.output}`, needMin: neededPerMod, haveMin: belt.rateMin, rec: recommendedBeltFor(neededPerMod), atMaxBelt: belt.id === 'lightspeed' });
+          }
+        }
+      }
+
+      // Check Lift cap if blueprint uses a Lift (e.g. Warp Core Turbo 2x Crown bridge)
+      if (lifts > 0) {
+        const liftStats = getLogiRateMin('Lift');
+        const liftNeed = effectiveFinalCrafts / scale;
+        if (liftNeed > liftStats.rateMin * 1.01) {
+          let needMk = 8;
+          for (let i = 0; i < LOGI_MACHINES.Lift.sec.length; i++) {
+            if (60 / LOGI_MACHINES.Lift.sec[i] >= liftNeed - 1e-6) { needMk = i + 1; break; }
+          }
+          dropperBottlenecks.push({ where: 'Lift (ponte p/ Y=6)', needMin: liftNeed, haveMin: liftStats.rateMin, needMk, isLift: true, atMax: liftStats.mk >= 8 });
         }
       }
 
@@ -2160,12 +2194,13 @@
         }
       }
       const totalBoosters = totalGens * savedState.genBoosters + totalMachs * savedState.machBoosters;
+      const recBelt = hasBeltsInBp ? recommendedBeltFor(peakBeltNeededMin) : null;
       return {
         rateMin: effectiveFinalOut, profitMin: effectiveFinalOut * effPrice,
         genTotals, machTotals, totalGens, totalMachs, genCost,
         belts: bpBelts, droppers, splitters, lifts, totalBoosters,
-        peakBeltNeededMin, recBelt: recommendedBeltFor(peakBeltNeededMin),
-        optCount, optOutMin, beltBottlenecks, machBottlenecks, genBottlenecks,
+        peakBeltNeededMin, recBelt,
+        optCount, optOutMin, beltBottlenecks, dropperBottlenecks, machBottlenecks, genBottlenecks,
       };
     }
 
@@ -2446,8 +2481,15 @@
       document.getElementById('d-effort-badge').textContent = r.effortLabel;
       const bwBadge = document.getElementById('d-belt-warn-badge');
       if (a.beltBottlenecks.length > 0) {
+        const b0 = a.beltBottlenecks[0];
         bwBadge.classList.remove('hidden');
-        bwBadge.textContent = `⚠️ ${belt.name} limitando! Use ${a.recBelt.name}`;
+        bwBadge.textContent = b0.atMaxBelt
+          ? `⚡ Passa de 4.800/m — encoste Seller direto!`
+          : `⚠️ ${belt.name} limitando! Use ${b0.rec.name}`;
+      } else if (a.dropperBottlenecks.length > 0) {
+        const d0 = a.dropperBottlenecks[0];
+        bwBadge.classList.remove('hidden');
+        bwBadge.textContent = `⚠️ ${d0.isLift ? 'Lift' : 'Dropper'} Mk${d0.isLift ? savedState.liftMk : savedState.dropperMk} limitando! Use Mk${d0.needMk}`;
       } else {
         bwBadge.classList.add('hidden');
       }
@@ -2462,7 +2504,7 @@
       document.getElementById('kpi-logistics').textContent = `${a.splitters} Split • ${a.droppers} Drop${a.lifts ? ` • ${a.lifts} Lift` : ''} • ${a.belts} Est.${a.totalBoosters ? ` • ${a.totalBoosters}⚡` : ''}`;
       document.getElementById('kpi-cost').textContent = formatShortMoney(a.genCost);
       document.getElementById('kpi-payback').textContent = `Payback: ${formatFarmTime(a.genCost, Math.max(1, a.profitMin))}`;
-      document.getElementById('kpi-belt-rec').textContent = a.recBelt.name;
+      document.getElementById('kpi-belt-rec').textContent = a.recBelt ? `Mín: ${a.recBelt.name}` : 'Nenhuma (0 esteiras!)';
       document.getElementById('kpi-area').textContent = `Chão: ${ver.rows * currentScale} × ${ver.cols} (${ver.rows * ver.cols * currentScale}m²)`;
 
       renderBlueprintTab(r, ver, a);
@@ -2535,11 +2577,27 @@
       if (a.beltBottlenecks.length > 0) {
         const b0 = a.beltBottlenecks[0];
         beltAlert.classList.remove('hidden');
+        if (b0.atMaxBelt) {
+          beltAlert.innerHTML = `<div><strong style="color: var(--chart-1);">⚡ Limite máximo de esteira (4.800/min):</strong> <strong>${b0.where}</strong> gera <strong>${formatRate(b0.needMin)} itens/min</strong> (acima até do Lightspeed Conveyor!). <strong>Solução:</strong> encoste o <strong>Seller direto</strong> na máquina final (sem esteira) ou divida com Splitter!</div>`;
+        } else {
+          beltAlert.innerHTML = `
+            <div><strong style="color: var(--chart-1);">⚠️ Gargalo de Esteira detectado:</strong> <strong>${b0.where}</strong> precisa de <strong>${formatRate(b0.needMin)} itens/min</strong>, mas sua esteira atual (${getBelt().name}) só passa <strong>${formatRate(b0.haveMin)}/min</strong>! Troque para <strong>${b0.rec.name}</strong> (ou encoste o Seller direto).</div>
+            <button type="button" id="bp-upgrade-belt-btn" class="px-2.5 py-1 rounded-md font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">Simular com ${b0.rec.name} →</button>
+          `;
+          document.getElementById('bp-upgrade-belt-btn').addEventListener('click', () => { savedState.beltId = b0.rec.id; persist(); updateTopMkPill(); refreshDetail(); });
+        }
+      } else if (a.dropperBottlenecks.length > 0) {
+        const d0 = a.dropperBottlenecks[0];
+        const kindName = d0.isLift ? 'Lift' : 'Dropper';
+        beltAlert.classList.remove('hidden');
         beltAlert.innerHTML = `
-          <div><strong style="color: var(--chart-1);">⚠️ Gargalo de Esteira/Dropper detectado:</strong> <strong>${b0.where}</strong> precisa de <strong>${formatRate(b0.needMin)} itens/min</strong>, mas sua esteira atual (${getBelt().name}) só passa <strong>${formatRate(b0.haveMin)}/min</strong>! Troque para <strong>${b0.rec.name}</strong> (ou encoste o Seller direto na saída).</div>
-          <button type="button" id="bp-upgrade-belt-btn" class="px-2.5 py-1 rounded-md font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">Simular com ${a.recBelt.name} →</button>
+          <div><strong style="color: var(--chart-1);">⚠️ Gargalo de ${kindName} (sua esteira está ótima!):</strong> <strong>${d0.where}</strong> precisa passar <strong>${formatRate(d0.needMin)} itens/min</strong> do andar Y=6, mas seu ${kindName} atual só passa <strong>${formatRate(d0.haveMin)}/min</strong> → dê upgrade para <strong>${kindName} Mk ${d0.needMk}</strong>!</div>
+          <button type="button" id="bp-upgrade-logi-btn" class="px-2.5 py-1 rounded-md font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">Simular ${kindName} Mk ${d0.needMk} →</button>
         `;
-        document.getElementById('bp-upgrade-belt-btn').addEventListener('click', () => { savedState.beltId = a.recBelt.id; persist(); updateTopMkPill(); refreshDetail(); });
+        document.getElementById('bp-upgrade-logi-btn').addEventListener('click', () => {
+          if (d0.isLift) savedState.liftMk = d0.needMk; else savedState.dropperMk = d0.needMk;
+          persist(); updateTopMkPill(); refreshDetail();
+        });
       } else {
         beltAlert.classList.add('hidden');
       }
@@ -2687,13 +2745,16 @@
     function renderShoppingTab(r, ver, a) {
       const inc = getIncomePerMin();
       const issues = [
-        ...a.beltBottlenecks.map(bb => `<div class="rounded-lg bg-[var(--background)] border px-3 py-2 text-xs" style="border-color: var(--chart-1);">🚧 <strong>Esteira/Dropper limitando (${bb.where}):</strong> precisa de <strong>${formatRate(bb.needMin)}/min</strong>, atual passa <strong>${formatRate(bb.haveMin)}/min</strong> → troque para <strong>${bb.rec.name}</strong>!</div>`),
+        ...a.beltBottlenecks.map(bb => bb.atMaxBelt
+          ? `<div class="rounded-lg bg-[var(--background)] border px-3 py-2 text-xs" style="border-color: var(--chart-1);">⚡ <strong>${bb.where} (${formatRate(bb.needMin)}/min):</strong> passa até do Lightspeed Conveyor (4.800/min) — encoste o <strong>Seller direto</strong> na saída!</div>`
+          : `<div class="rounded-lg bg-[var(--background)] border px-3 py-2 text-xs" style="border-color: var(--chart-1);">🚧 <strong>Esteira limitando (${bb.where}):</strong> precisa de <strong>${formatRate(bb.needMin)}/min</strong>, atual (${getBelt().name}) passa <strong>${formatRate(bb.haveMin)}/min</strong> → troque para <strong>${bb.rec.name}</strong>!</div>`),
+        ...a.dropperBottlenecks.map(db => `<div class="rounded-lg bg-[var(--background)] border px-3 py-2 text-xs" style="border-color: var(--chart-1);">📦 <strong>${db.where} limitando:</strong> precisa passar <strong>${formatRate(db.needMin)}/min</strong>, mas seu ${db.isLift ? 'Lift' : 'Dropper'} atual só passa <strong>${formatRate(db.haveMin)}/min</strong> → dê upgrade para <strong>${db.isLift ? 'Lift' : 'Dropper'} Mk ${db.needMk}</strong>!</div>`),
         ...a.machBottlenecks.map(sb => `<div class="rounded-lg bg-[var(--background)] border border-[var(--primary)]/40 px-3 py-2 text-xs">⚡ <strong>${sb.node.machine} (${sb.node.output})</strong> Mk${sb.mk} entupindo (${formatRate(sb.inMin)}/min &gt; cap ${formatRate(sb.capMin)}/min) — dê upgrade ou coloque Boosters!</div>`),
         ...a.genBottlenecks.map(b => `<div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2 text-xs">⚠ <strong>${b.starving.output}</strong> (${formatRate(b.haveMin)}/min) travando <strong>${b.at.output}</strong> (pede ${formatRate(b.needMin)}/min) — coloque Boosters ou suba extras em Y=6!</div>`),
       ];
       document.getElementById('bottleneck-box').innerHTML = issues.length
         ? issues.join('')
-        : `<div class="rounded-lg bg-[var(--success)]/12 border border-[var(--success)]/30 px-3 py-2 text-xs text-[var(--success)] font-semibold">✅ Linha 100% equilibrada para seu Mk, Esteira (${getBelt().name}) e Boosters (${savedState.genBoosters}⚡/${savedState.machBoosters}⚡)!</div>`;
+        : `<div class="rounded-lg bg-[var(--success)]/12 border border-[var(--success)]/30 px-3 py-2 text-xs text-[var(--success)] font-semibold">✅ Linha 100% equilibrada para seu Mk, Esteira (${getBelt().name}), Dropper Mk${savedState.dropperMk} e Boosters (${savedState.genBoosters}⚡/${savedState.machBoosters}⚡)!</div>`;
 
       // Next upgrades for machines used in this recipe + Seller
       const usedMachs = [...new Set(Object.keys(a.machTotals))].filter(mt => MACHINES[mt]);
@@ -2733,7 +2794,8 @@
       if (a.splitters > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold text-[var(--primary)]">${a.splitters}×</td><td class="py-2 px-4 font-semibold text-[var(--primary)]">Splitter ($300)</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Marcados em roxo em Y=1</td></tr>`);
       if (a.lifts > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold" style="color:var(--chart-2)">${a.lifts}×</td><td class="py-2 px-4 font-semibold" style="color:var(--chart-2)">Lift Mk${savedState.liftMk} ($3K)</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Ponte pro Y=6</td></tr>`);
       if (a.droppers > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold" style="color:var(--chart-1)">${a.droppers}×</td><td class="py-2 px-4 font-semibold" style="color:var(--chart-1)">Dropper Mk${savedState.dropperMk} ($1,5K)</td><td class="py-2 px-4 text-[var(--muted-foreground)]">Marcados em laranja em Y=6</td></tr>`);
-      if (a.belts > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold">${a.belts}×</td><td class="py-2 px-4 font-semibold">${a.recBelt.name}</td><td class="py-2 px-4 text-[var(--muted-foreground)]">${a.recBelt.rateMin.toLocaleString('pt-BR')}/min (${formatShortMoney(a.belts * a.recBelt.cost)})</td></tr>`);
+      const usedBelt = (a.recBelt && a.recBelt.rateMin > getBelt().rateMin) ? a.recBelt : getBelt();
+      if (a.belts > 0) machRows.push(`<tr class="hover:bg-[var(--background)]/40"><td class="py-2 px-4 font-mono font-bold">${a.belts}×</td><td class="py-2 px-4 font-semibold">${usedBelt.name}</td><td class="py-2 px-4 text-[var(--muted-foreground)]">${usedBelt.rateMin.toLocaleString('pt-BR')}/min (mín: ${a.recBelt ? a.recBelt.short : 'Conv.'})</td></tr>`);
       document.getElementById('shop-mach-body').innerHTML = machRows.join('');
     }
 
@@ -2741,13 +2803,14 @@
     function renderQuickShop(r, ver, a) {
       const bought = getBoughtSet(r.id);
       const gens = Object.entries(a.genTotals).map(([gn, qty]) => ({ id: 'g_' + gn, qty, name: gn }));
+      const usedBeltQs = (a.recBelt && a.recBelt.rateMin > getBelt().rateMin) ? a.recBelt : getBelt();
       const machs = [
         ...Object.entries(a.machTotals).map(([mn, qty]) => ({ id: 'm_' + mn, qty, name: `${mn} Mk${savedState.upgrades[mn] || 1}` })),
         ...(a.totalBoosters > 0 ? [{ id: 'm_boost', qty: a.totalBoosters, name: 'Booster' }] : []),
         ...(a.splitters > 0 ? [{ id: 'm_split', qty: a.splitters, name: 'Splitter' }] : []),
         ...(a.lifts > 0 ? [{ id: 'm_lift', qty: a.lifts, name: 'Lift' }] : []),
         ...(a.droppers > 0 ? [{ id: 'm_drop', qty: a.droppers, name: 'Dropper' }] : []),
-        ...(a.belts > 0 ? [{ id: 'm_belt', qty: a.belts, name: a.recBelt.name }] : []),
+        ...(a.belts > 0 ? [{ id: 'm_belt', qty: a.belts, name: usedBeltQs.name }] : []),
       ];
       const all = [...gens, ...machs];
       const doneCnt = all.filter(i => bought.has(i.id)).length;
