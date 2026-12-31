@@ -442,6 +442,20 @@
   
   
   
+    /* Litematica Export Bar helpers */
+    .inline-flex { display: inline-flex; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .select-none { user-select: none; }
+    .cursor-pointer { cursor: pointer; }
+    .transition-opacity { transition: opacity 150ms ease; }
+    .border-\[var\(--primary\)\]\/35 { border-color: color-mix(in srgb, var(--primary) 35%, transparent); }
+    .accent-\[var\(--primary\)\] { accent-color: var(--primary); }
+    .hover\:text-\[var\(--primary\)\]:hover { color: var(--primary); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em; background: var(--secondary); padding: 0.08rem 0.3rem; border-radius: 0.25rem; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -459,7 +473,6 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button id="standalone-theme-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition-opacity" title="Alternar tema claro/escuro">🌙 Escuro</button>
         <button id="open-mk-modal-btn" type="button" class="px-3 py-1.5 rounded-lg font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity flex items-center gap-1.5">
           <span>⚙️ Níveis, Esteira & Boosters</span>
           <span id="top-mk-pill" class="px-1.5 py-0.5 rounded bg-black/20 font-mono">Sel1 • Conv.</span>
@@ -707,6 +720,41 @@
             <span><strong class="text-[var(--primary)]">Splitter</strong> = sai sempre em esteiras reais</span>
             <span>•</span>
             <span><strong style="color: var(--chart-4);">⚡ Booster ($400K)</strong> = +25% só pelos lados no mesmo Y (até 3 em Geradores / 2 em 1-ent. / 1 em 2-ent.)</span>
+          </div>
+
+          <!-- Litematica / Buildprint Export Bar -->
+          <div class="rounded-xl border border-[var(--primary)]/35 p-3 space-y-2" style="background: color-mix(in srgb, var(--primary) 8%, var(--background));">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="btn-download-litematic" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity shadow-sm cursor-pointer">
+                  📦 Baixar .litematic (Buildprint / Litematica)
+                </button>
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--foreground)] cursor-pointer select-none bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5">
+                  <input type="checkbox" id="chk-litematic-signs" checked class="accent-[var(--primary)] cursor-pointer" />
+                  <span>🪧 Placas com nomes e setas</span>
+                </label>
+              </div>
+              <span id="litematic-meta-badge" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+            </div>
+            <details class="text-xs text-[var(--muted-foreground)]">
+              <summary class="cursor-pointer font-semibold text-[var(--foreground)] hover:text-[var(--primary)] select-none">
+                📖 Ver o que cada bloco significa no Buildprint (CurseForge 26.2) + direção das setas
+              </summary>
+              <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 pt-2 border-t border-[var(--border)]">
+                <div>🩷 <strong>Terracota Vidrada Magenta</strong> = Esteira (a <strong>seta no topo</strong> aponta pro sentido exato!)</div>
+                <div>🟢 <strong>Pistão Grudento</strong> = Gerador (face verde aponta pra saída)</div>
+                <div>⬜ <strong>Fornalha</strong> = Máquina (boca escura aponta pra saída)</div>
+                <div>🔥 <strong>Alto-Forno (aceso)</strong> = Máquina Final (boca acesa aponta pra saída)</div>
+                <div>🟣 <strong>Bloco de Ametista</strong> = Splitter (direções na placa acima)</div>
+                <div>⬇️ <strong>Liberador (p/ baixo)</strong> = Dropper em Y=6 (4 blocos livres acima)</div>
+                <div>⬆️ <strong>Liberador (p/ cima)</strong> = Lift (sobe pro Y=6)</div>
+                <div>💚 <strong>Bloco de Esmeralda</strong> = Seller ($)</div>
+                <div>🪧 <strong>Placa de Carvalho (Y+1)</strong> = Nome + item + seta (só leia no holograma!)</div>
+              </div>
+              <p class="mt-2 text-xs text-[var(--muted-foreground)]">
+                <strong>Dica Buildprint 26.2:</strong> Jogue o arquivo <code>.litematic</code> na pasta <code>schematics</code> do seu perfil CurseForge. Se você aumentar <strong>Módulos</strong> no topo (ex: <code>2×</code>), o arquivo já baixa todos os módulos prontos lado a lado!
+              </p>
+            </details>
           </div>
 
           <!-- FLOOR 1 -->
@@ -2611,6 +2659,13 @@
       document.getElementById('y1-dims').textContent = `${ver.rows} × ${ver.cols} blocos no chão`;
 
       const hasY6 = ver.y6 && ver.y6.length > 0;
+      const metaBadge = document.getElementById('litematic-meta-badge');
+      if (metaBadge) {
+        const maxX = Math.max(ver.cols, ...(hasY6 ? ver.y6.map(c => c.x) : [0])) + (!ver.hasInlineSellers ? 1 : 0);
+        const totalZ = ver.rows * currentScale;
+        const layersTxt = hasY6 ? '2 andares (Y=1 e Y=6)' : '1 andar (Y=1)';
+        metaBadge.textContent = `${maxX}×${totalZ} • ${layersTxt} • ${currentScale}× mód.`;
+      }
       document.getElementById('floor-toggle-bar').classList.toggle('hidden', !hasY6);
       document.querySelectorAll('.fview-btn').forEach(btn => {
         const active = btn.dataset.fview === floorView;
@@ -3066,22 +3121,416 @@
     document.getElementById('quick-shop-clear').addEventListener('click', () => { if (!activeRecipe) return; setBoughtSet(activeRecipe.id, new Set()); refreshDetail(); });
     window.addEventListener('resize', () => { if (fitMode) applyFit(); });
 
+    // ==================== LITEMATICA (.litematic) EXPORTER ====================
+    class NBTWriter {
+      constructor(initialCap = 4096) {
+        this.buf = new Uint8Array(initialCap);
+        this.view = new DataView(this.buf.buffer);
+        this.pos = 0;
+        this.enc = new TextEncoder();
+      }
+      ensure(extra) {
+        if (this.pos + extra <= this.buf.length) return;
+        let cap = this.buf.length;
+        while (cap < this.pos + extra) cap *= 2;
+        const next = new Uint8Array(cap);
+        next.set(this.buf.subarray(0, this.pos));
+        this.buf = next;
+        this.view = new DataView(this.buf.buffer);
+      }
+      u8(v) { this.ensure(1); this.buf[this.pos++] = v & 0xFF; }
+      i16(v) { this.ensure(2); this.view.setInt16(this.pos, v, false); this.pos += 2; }
+      u16(v) { this.ensure(2); this.view.setUint16(this.pos, v, false); this.pos += 2; }
+      i32(v) { this.ensure(4); this.view.setInt32(this.pos, v, false); this.pos += 4; }
+      u64(bi) { this.ensure(8); this.view.setBigUint64(this.pos, BigInt.asUintN(64, bi), false); this.pos += 8; }
+      strPayload(s) {
+        const bytes = this.enc.encode(String(s));
+        this.u16(bytes.length);
+        this.ensure(bytes.length);
+        this.buf.set(bytes, this.pos);
+        this.pos += bytes.length;
+      }
+      tagHeader(typeId, name) { this.u8(typeId); this.strPayload(name); }
+      tagByte(name, v) { this.tagHeader(1, name); this.u8(v); }
+      tagInt(name, v) { this.tagHeader(3, name); this.i32(v); }
+      tagLong(name, bi) { this.tagHeader(4, name); this.u64(bi); }
+      tagString(name, s) { this.tagHeader(8, name); this.strPayload(s); }
+      tagCompoundStart(name) { this.tagHeader(10, name); }
+      tagEnd() { this.u8(0); }
+      tagListHeader(name, elemType, count) { this.tagHeader(9, name); this.u8(elemType); this.i32(count); }
+      tagLongArray(name, bigUintArr) {
+        this.tagHeader(12, name);
+        this.i32(bigUintArr.length);
+        this.ensure(bigUintArr.length * 8);
+        for (let i = 0; i < bigUintArr.length; i++) {
+          this.view.setBigUint64(this.pos, BigInt.asUintN(64, bigUintArr[i]), false);
+          this.pos += 8;
+        }
+      }
+      finish() { return this.buf.slice(0, this.pos); }
+    }
+
+    function crc32Bytes(data) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < data.length; i++) {
+        crc ^= data[i];
+        for (let b = 0; b < 8; b++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function gzipStoredFallback(raw) {
+      const blocks = [];
+      for (let off = 0; off < raw.length || (raw.length === 0 && off === 0); off += 65535) {
+        const len = Math.min(65535, raw.length - off);
+        const isFinal = (off + len >= raw.length) ? 1 : 0;
+        const hdr = new Uint8Array(5);
+        hdr[0] = isFinal;
+        hdr[1] = len & 0xFF; hdr[2] = (len >>> 8) & 0xFF;
+        const nlen = (~len) & 0xFFFF;
+        hdr[3] = nlen & 0xFF; hdr[4] = (nlen >>> 8) & 0xFF;
+        blocks.push(hdr, raw.subarray(off, off + len));
+        if (raw.length === 0) break;
+      }
+      const totalBody = blocks.reduce((s, b) => s + b.length, 0);
+      const out = new Uint8Array(10 + totalBody + 8);
+      out.set([0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF], 0);
+      let p = 10;
+      for (const b of blocks) { out.set(b, p); p += b.length; }
+      const dv = new DataView(out.buffer);
+      dv.setUint32(p, crc32Bytes(raw), true);
+      dv.setUint32(p + 4, raw.length >>> 0, true);
+      return out;
+    }
+
+    async function gzipBytes(raw) {
+      if (typeof CompressionStream !== 'undefined') {
+        try {
+          const cs = new CompressionStream('gzip');
+          const writer = cs.writable.getWriter();
+          writer.write(raw);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return new Uint8Array(buf);
+        } catch (e) { /* fallback below */ }
+      }
+      return gzipStoredFallback(raw);
+    }
+
+    function cleanSignLine(str, maxLen = 15) {
+      const cleaned = String(str || '')
+        .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (cleaned.length <= maxLen) return cleaned;
+      return cleaned.slice(0, maxLen - 1).trim() + '.';
+    }
+
+    function dirToFacing(dir) {
+      if (dir === '←') return 'west';
+      if (dir === '↓' || dir === '↓→') return 'south';
+      if (dir === '↑') return 'north';
+      if (dir === '⬇') return 'down';
+      if (dir === '⬆') return 'up';
+      return 'east'; // '→', '→↓', default
+    }
+
+    // Minecraft Magenta Glazed Terracotta painted arrow points OPPOSITE of its facing property!
+    function dirToMagentaArrowFacing(dir) {
+      if (dir === '→' || dir === '→↓') return 'west';  // arrow points EAST (+X)
+      if (dir === '←') return 'east';                   // arrow points WEST (-X)
+      if (dir === '↓' || dir === '↓→') return 'north';  // arrow points SOUTH (+Z)
+      if (dir === '↑') return 'south';                  // arrow points NORTH (-Z)
+      return 'west';
+    }
+
+    function dirToSignArrow(dir) {
+      switch (dir) {
+        case '→':  return '---> LESTE';
+        case '←':  return '<--- OESTE';
+        case '↓':  return 'vvv SUL';
+        case '↑':  return '^^^ NORTE';
+        case '⬇':  return 'VVV BAIXO';
+        case '⬆':  return '^^^ CIMA';
+        case '←→': return '<- SPLIT ->';
+        case '↑↓': return '^ SPLIT v';
+        case '→↓': return '-> e v SUL';
+        case '↓→': return 'v SUL e ->';
+        case '$':  return '$$$ VENDA';
+        default:   return '---> LESTE';
+      }
+    }
+
+    function cellToMinecraftBlock(cell) {
+      const f = dirToFacing(cell.dir);
+      const horiz = (f === 'up' || f === 'down') ? 'east' : f;
+      switch (cell.kind) {
+        case 'belt':
+        case 'drop_belt':
+          return { name: 'minecraft:magenta_glazed_terracotta', props: { facing: dirToMagentaArrowFacing(cell.dir) } };
+        case 'gen':
+          return { name: 'minecraft:sticky_piston', props: { facing: horiz, extended: 'false' } };
+        case 'machine':
+          return { name: 'minecraft:furnace', props: { facing: horiz, lit: 'false' } };
+        case 'final':
+          return { name: 'minecraft:blast_furnace', props: { facing: horiz, lit: 'true' } };
+        case 'splitter':
+          return { name: 'minecraft:amethyst_block', props: null };
+        case 'dropper':
+          return { name: 'minecraft:dropper', props: { facing: 'down', triggered: 'false' } };
+        case 'lift':
+          return { name: 'minecraft:dropper', props: { facing: 'up', triggered: 'false' } };
+        case 'seller':
+          return { name: 'minecraft:emerald_block', props: null };
+        case 'pillar':
+          return { name: 'minecraft:glass', props: null };
+        default:
+          return { name: 'minecraft:furnace', props: { facing: horiz, lit: 'false' } };
+      }
+    }
+
+    function buildLitematicRawNBT(recipe, ver, scale, includeSigns = true) {
+      const hasY6 = ver.y6 && ver.y6.length > 0;
+      const addSellerCol = !ver.hasInlineSellers;
+      const maxX = Math.max(ver.cols, ...(hasY6 ? ver.y6.map(c => c.x) : [0]));
+      const sizeX = maxX + (addSellerCol ? 1 : 0);
+      const sizeZ = ver.rows * scale;
+      const sizeY = hasY6 ? (includeSigns ? 7 : 6) : (includeSigns ? 2 : 1);
+      const volume = sizeX * sizeY * sizeZ;
+
+      const palette = [{ name: 'minecraft:air', props: null }];
+      const paletteMap = new Map([['minecraft:air|', 0]]);
+      function getPaletteIdx(blk) {
+        const propKey = blk.props ? Object.keys(blk.props).sort().map(k => `${k}=${blk.props[k]}`).join(',') : '';
+        const key = `${blk.name}|${propKey}`;
+        if (paletteMap.has(key)) return paletteMap.get(key);
+        const idx = palette.length;
+        palette.push(blk);
+        paletteMap.set(key, idx);
+        return idx;
+      }
+
+      const grid = new Int32Array(volume); // 0 = air
+      const tileEntities = [];
+      let totalBlocks = 0;
+
+      function setBlock(x, y, z, blk) {
+        if (x < 0 || x >= sizeX || y < 0 || y >= sizeY || z < 0 || z >= sizeZ) return;
+        const idx = ((y * sizeZ) + z) * sizeX + x;
+        const prev = grid[idx];
+        const next = getPaletteIdx(blk);
+        if (prev === 0 && next !== 0) totalBlocks++;
+        else if (prev !== 0 && next === 0) totalBlocks--;
+        grid[idx] = next;
+      }
+
+      function placeSignAbove(x, y, z, line1, line2, line3, line4) {
+        if (!includeSigns || y + 1 >= sizeY) return;
+        const sy = y + 1;
+        setBlock(x, sy, z, { name: 'minecraft:oak_sign', props: { rotation: '0', waterlogged: 'false' } });
+        const lines = [
+          cleanSignLine(line1, 15),
+          cleanSignLine(line2, 15),
+          cleanSignLine(line3, 15),
+          cleanSignLine(line4, 15),
+        ];
+        tileEntities.push({ x, y: sy, z, lines });
+      }
+
+      for (let m = 0; m < scale; m++) {
+        const zOff = m * ver.rows;
+        const modTag = scale > 1 ? `M${m + 1} ` : '';
+
+        // Floor 1 (Y = 0)
+        for (const c of ver.y1) {
+          const bx = c.x - 1;
+          const bz = zOff + (c.z - 1);
+          setBlock(bx, 0, bz, cellToMinecraftBlock(c));
+          if (includeSigns && c.kind !== 'belt' && c.kind !== 'pillar') {
+            const l1 = c.kind === 'drop_belt' ? 'CAI DE Y=6!' : c.label;
+            const l2 = c.kind === 'drop_belt' ? 'Esteira abaixo' : c.sub;
+            placeSignAbove(bx, 0, bz, l1, l2, dirToSignArrow(c.dir), `${modTag}X=${c.x} Z=${c.z}`);
+          }
+        }
+
+        // Auto Seller column directly East of each final machine when !ver.hasInlineSellers
+        if (addSellerCol) {
+          const finals = ver.y1.filter(c => c.kind === 'final');
+          const sellerZs = finals.length ? [...new Set(finals.map(c => c.z))] : [Math.ceil(ver.rows / 2)];
+          for (const sz of sellerZs) {
+            const bx = ver.cols; // 0-indexed right after X=cols
+            const bz = zOff + (sz - 1);
+            setBlock(bx, 0, bz, { name: 'minecraft:emerald_block', props: null });
+            if (includeSigns) {
+              placeSignAbove(bx, 0, bz, 'Seller ($)', recipe.name, '$$$ VENDA', `${modTag}X=${ver.cols + 1} Z=${sz}`);
+            }
+          }
+        }
+
+        // Floor 2 (Y = 5 -> exact 4 empty air blocks above Y = 0!)
+        if (hasY6) {
+          for (const c of ver.y6) {
+            const bx = c.x - 1;
+            const bz = zOff + (c.z - 1);
+            setBlock(bx, 5, bz, cellToMinecraftBlock(c));
+            if (includeSigns && c.kind !== 'belt' && c.kind !== 'pillar') {
+              placeSignAbove(bx, 5, bz, c.label, c.sub, dirToSignArrow(c.dir), `${modTag}Y6 X=${c.x} Z=${c.z}`);
+            }
+          }
+        }
+      }
+
+      // Pack BlockStates (Litematica cross-long little-endian bit packing)
+      const bits = Math.max(2, Math.ceil(Math.log2(palette.length)));
+      const numLongs = Math.ceil((volume * bits) / 64);
+      const longs = new BigUint64Array(numLongs);
+      const mask64 = 0xFFFFFFFFFFFFFFFFn;
+      const bitsBig = BigInt(bits);
+      for (let i = 0; i < volume; i++) {
+        const val = BigInt(grid[i]);
+        if (val === 0n) continue;
+        const bitStart = i * bits;
+        const longIdx = Math.floor(bitStart / 64);
+        const bitOff = BigInt(bitStart % 64);
+        longs[longIdx] |= (val << bitOff) & mask64;
+        if (bitOff + bitsBig > 64n) {
+          longs[longIdx + 1] |= val >> (64n - bitOff);
+        }
+      }
+
+      const nowMs = BigInt(Date.now());
+      const cleanName = cleanSignLine(`${recipe.name}${scale > 1 ? ` ${scale}x` : ''}`, 48);
+      const cleanDesc = `${recipe.name} - ${ver.name.replace(/[^\x20-\x7E\xA0-\xFF]/g, '').trim()} (${scale}x)`;
+      const regionName = cleanSignLine(recipe.name, 32) || 'FactoryMC';
+
+      const w = new NBTWriter(8192);
+      w.tagCompoundStart(''); // Root compound
+      w.tagInt('MinecraftDataVersion', 3700); // Minecraft 1.20.4 (100% compatible with Buildprint 26.2 + Litematica 1.20.4–26.2)
+      w.tagInt('Version', 6);
+      w.tagInt('SubVersion', 1);
+
+      // Metadata
+      w.tagCompoundStart('Metadata');
+      w.tagString('Author', 'Receitas FactoryMC');
+      w.tagString('Description', cleanDesc);
+      w.tagCompoundStart('EnclosingSize');
+      w.tagInt('x', sizeX); w.tagInt('y', sizeY); w.tagInt('z', sizeZ);
+      w.tagEnd();
+      w.tagString('Name', cleanName);
+      w.tagInt('RegionCount', 1);
+      w.tagLong('TimeCreated', nowMs);
+      w.tagLong('TimeModified', nowMs);
+      w.tagInt('TotalBlocks', totalBlocks);
+      w.tagInt('TotalVolume', volume);
+      w.tagEnd(); // end Metadata
+
+      // Regions
+      w.tagCompoundStart('Regions');
+      w.tagCompoundStart(regionName);
+
+      // BlockStatePalette
+      w.tagListHeader('BlockStatePalette', 10, palette.length);
+      for (const blk of palette) {
+        w.tagString('Name', blk.name);
+        if (blk.props && Object.keys(blk.props).length > 0) {
+          w.tagCompoundStart('Properties');
+          for (const [k, v] of Object.entries(blk.props)) w.tagString(k, String(v));
+          w.tagEnd();
+        }
+        w.tagEnd();
+      }
+
+      w.tagLongArray('BlockStates', longs);
+      w.tagListHeader('Entities', 10, 0);
+      w.tagListHeader('PendingBlockTicks', 10, 0);
+      w.tagListHeader('PendingFluidTicks', 10, 0);
+
+      w.tagCompoundStart('Position');
+      w.tagInt('x', 0); w.tagInt('y', 0); w.tagInt('z', 0);
+      w.tagEnd();
+
+      w.tagCompoundStart('Size');
+      w.tagInt('x', sizeX); w.tagInt('y', sizeY); w.tagInt('z', sizeZ);
+      w.tagEnd();
+
+      // TileEntities (Oak Signs with glowing text on BOTH front & back!)
+      w.tagListHeader('TileEntities', 10, tileEntities.length);
+      for (const te of tileEntities) {
+        w.tagString('id', 'minecraft:sign');
+        w.tagInt('x', te.x); w.tagInt('y', te.y); w.tagInt('z', te.z);
+        w.tagByte('is_waxed', 1);
+        for (const side of ['front_text', 'back_text']) {
+          w.tagCompoundStart(side);
+          w.tagString('color', 'yellow');
+          w.tagByte('has_glowing_text', 1);
+          w.tagListHeader('messages', 8, 4);
+          for (let li = 0; li < 4; li++) w.strPayload(JSON.stringify({ text: te.lines[li] || '' }));
+          w.tagEnd();
+        }
+        w.tagEnd();
+      }
+
+      w.tagEnd(); // end region
+      w.tagEnd(); // end Regions
+      w.tagEnd(); // end Root
+
+      return { bytes: w.finish(), totalBlocks, signCount: tileEntities.length, sizeX, sizeY, sizeZ };
+    }
+
+    async function downloadCurrentLitematic() {
+      if (!activeRecipe) return;
+      const btn = document.getElementById('btn-download-litematic');
+      const includeSigns = document.getElementById('chk-litematic-signs')?.checked !== false;
+      const ver = activeRecipe.versions[activeVersionIdx] || activeRecipe.versions[0];
+      const origText = btn.textContent;
+      try {
+        btn.disabled = true;
+        btn.textContent = '⏳ Gerando .litematic...';
+        const res = buildLitematicRawNBT(activeRecipe, ver, currentScale, includeSigns);
+        const gz = await gzipBytes(res.bytes);
+        const blob = new Blob([gz], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const safeId = (activeRecipe.id || 'receita').replace(/[^a-z0-9_-]/gi, '_');
+        const safeVer = (ver.id || 'v1').replace(/[^a-z0-9_-]/gi, '_');
+        a.href = url;
+        a.download = `factorymc_${safeId}_${safeVer}_${currentScale}x.litematic`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        btn.textContent = `✅ Baixado! (${res.totalBlocks} blocos${res.signCount ? `, ${res.signCount} placas` : ''})`;
+        setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2800);
+      } catch (err) {
+        console.error('Erro ao gerar .litematic:', err);
+        btn.textContent = '❌ Erro ao gerar arquivo';
+        setTimeout(() => { btn.textContent = origText; btn.disabled = false; }, 2500);
+      }
+    }
+
+    document.getElementById('btn-download-litematic').addEventListener('click', downloadCurrentLitematic);
+
     renderHome();
     if (!savedState.onboarded) { openWelcomeModal(); refreshWelcomeGrid(); }
   </script>
+  <button id="theme-toggle-btn" type="button" title="Alternar tema Claro/Escuro"
+    style="position:fixed;right:14px;bottom:64px;z-index:60;padding:7px 12px;border-radius:9999px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,0.28);cursor:pointer;">
+    ☀️ Tema
+  </button>
   <script>
-    (function() {
-      const btn = document.getElementById('standalone-theme-btn');
-      if (!btn) return;
-      const saved = localStorage.getItem('mc_hub_theme');
-      if (saved === 'light') {
-        document.documentElement.classList.add('light');
-        btn.textContent = '☀️ Claro';
+    (function(){
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle-btn');
+      function syncTheme() {
+        const isLight = root.classList.contains('light');
+        btn.textContent = isLight ? '🌙 Escuro' : '☀️ Claro';
       }
+      try { if (localStorage.getItem('fmc_theme') === 'light') root.classList.add('light'); } catch(e){}
+      syncTheme();
       btn.addEventListener('click', () => {
-        const isLight = document.documentElement.classList.toggle('light');
-        btn.textContent = isLight ? '☀️ Claro' : '🌙 Escuro';
-        try { localStorage.setItem('mc_hub_theme', isLight ? 'light' : 'dark'); } catch (_) {}
+        root.classList.toggle('light');
+        try { localStorage.setItem('fmc_theme', root.classList.contains('light') ? 'light' : 'dark'); } catch(e){}
+        syncTheme();
       });
     })();
   </script>
