@@ -440,6 +440,7 @@
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   
+  
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -528,14 +529,11 @@
             <div class="font-bold text-[var(--foreground)]">3. Esteira, Boosters & Tamanho</div>
             <div class="flex flex-wrap items-center gap-1.5">
               <select id="adv-belt" class="flex-1 h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-semibold text-[var(--foreground)]"></select>
-              <select id="adv-boosters" class="h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]" title="Boosters ($400K) tocando cada gerador (+25% cada, máx. 6)">
+              <select id="adv-boosters" class="h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]" title="Boosters ($400K) encostados nos lados horizontais de cada gerador (+25% cada, máx. 3 lados livres)">
                 <option value="0">0⚡ (+0%)</option>
                 <option value="1">1⚡ (+25%)</option>
                 <option value="2">2⚡ (+50%)</option>
                 <option value="3">3⚡ (+75%)</option>
-                <option value="4">4⚡ (+100%)</option>
-                <option value="5">5⚡ (+125%)</option>
-                <option value="6">6⚡ (+150%)</option>
               </select>
             </div>
             <div class="grid grid-cols-4 gap-1">
@@ -566,8 +564,8 @@
               <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">6 Tiers de Esteiras (Velocidade Máxima por Faixa)</h3>
               <div id="ref-belts-box" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
               <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5 text-xs space-y-1">
-                <div class="font-bold text-[var(--chart-1)]">⚡ Boosters ($400K • sem upgrade)</div>
-                <p class="text-[var(--muted-foreground)]">Cada <strong>Booster</strong> encostado em um gerador ou máquina aumenta a velocidade em <strong>+25%</strong> (somado, até <strong>6 faces = +150% / 2,5×</strong>). Colocar 4–5 Boosters ($1,6M–$2M) num gerador caro dobra a produção dele de graça — e 2 Boosters (topo + fundo) em qualquer máquina dá +50% velocidade!</p>
+                <div class="font-bold text-[var(--chart-1)]">⚡ Boosters ($400K • só lados horizontais no mesmo Y!)</div>
+                <p class="text-[var(--muted-foreground)]">Como o <strong>Booster</strong> conta como máquina (regra de 4 blocos verticais), ele só funciona encostado <strong>pelos lados no mesmo nível Y</strong> (+25% cada): até <strong>3 lados</strong> em Geradores (<strong>+75% = 35/min</strong>), <strong>2 lados</strong> em máquinas de 1 entrada (+50%), <strong>1 lado</strong> em máquinas de 2 entradas (+25%) e <strong>0</strong> em Fabricators de 3 entradas (todos os 4 lados horizontais ocupados).</p>
               </div>
             </div>
             <div class="space-y-2">
@@ -707,7 +705,7 @@
             <span>•</span>
             <span><strong class="text-[var(--primary)]">Splitter</strong> = sai sempre em esteiras reais</span>
             <span>•</span>
-            <span><strong style="color: var(--chart-4);">⚡ Booster ($400K)</strong> = +25% velocidade em cada face tocando (até 6×)</span>
+            <span><strong style="color: var(--chart-4);">⚡ Booster ($400K)</strong> = +25% só pelos lados no mesmo Y (até 3 em Geradores / 2 em 1-ent. / 1 em 2-ent.)</span>
           </div>
 
           <!-- FLOOR 1 -->
@@ -852,14 +850,14 @@
               <select id="ob-belt" class="w-full h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-semibold text-[var(--foreground)]"></select>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-[var(--muted-foreground)]">
-              <label class="flex items-center gap-1 text-[var(--foreground)]">⚡ Boosters/Gerador:
+              <label class="flex items-center gap-1 text-[var(--foreground)]">⚡ Boosters/Gerador (lados):
                 <select id="ob-gen-boost" class="h-6 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono font-bold">
-                  <option value="0">0 (+0%)</option><option value="1">1 (+25%)</option><option value="2">2 (+50%)</option><option value="3">3 (+75%)</option><option value="4">4 (+100%)</option><option value="5">5 (+125%)</option><option value="6">6 (+150%)</option>
+                  <option value="0">0 (+0%)</option><option value="1">1 (+25%)</option><option value="2">2 (+50%)</option><option value="3">3 (+75%)</option>
                 </select>
               </label>
-              <label class="flex items-center gap-1 text-[var(--foreground)]">⚡ Boosters/Máq.:
+              <label class="flex items-center gap-1 text-[var(--foreground)]">⚡ Boosters/Máq. (lados):
                 <select id="ob-mach-boost" class="h-6 px-1.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono font-bold">
-                  <option value="0">0 (+0%)</option><option value="1">1 (+25%)</option><option value="2">2 (+50%)</option><option value="3">3 (+75%)</option><option value="4">4 (+100%)</option>
+                  <option value="0">0 (+0%)</option><option value="1">1 (+25%)</option><option value="2">2 (+50% em 1-ent.)</option>
                 </select>
               </label>
             </div>
@@ -916,25 +914,20 @@
             <select id="modal-belt-select" class="w-full h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-semibold text-[var(--foreground)]"></select>
           </div>
           <div class="space-y-1">
-            <div class="font-bold text-[var(--foreground)]">⚡ Boosters tocando cada Gerador</div>
+            <div class="font-bold text-[var(--foreground)]">⚡ Boosters nos lados de cada Gerador (mesmo Y)</div>
             <select id="modal-gen-boost" class="w-full h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]">
               <option value="0">0 Boosters (20/min • +0%)</option>
               <option value="1">1 Booster (25/min • +25%)</option>
               <option value="2">2 Boosters (30/min • +50%)</option>
-              <option value="3">3 Boosters (35/min • +75%)</option>
-              <option value="4">4 Boosters (40/min • +100%)</option>
-              <option value="5">5 Boosters (45/min • +125%)</option>
-              <option value="6">6 Boosters (50/min • +150%)</option>
+              <option value="3">3 Boosters — 3 lados livres (35/min • +75%)</option>
             </select>
           </div>
           <div class="space-y-1">
-            <div class="font-bold text-[var(--foreground)]">⚡ Boosters tocando Máquinas</div>
+            <div class="font-bold text-[var(--foreground)]">⚡ Boosters nos lados livres das Máquinas</div>
             <select id="modal-mach-boost" class="w-full h-8 px-2 rounded-md bg-[var(--card)] border border-[var(--border)] font-mono font-bold text-[var(--foreground)]">
               <option value="0">0 Boosters (+0%)</option>
-              <option value="1">1 Booster (+25%)</option>
-              <option value="2">2 Boosters — Topo+Fundo (+50%)</option>
-              <option value="3">3 Boosters (+75%)</option>
-              <option value="4">4 Boosters (+100%)</option>
+              <option value="1">1 Booster (+25% em 1–2 entradas)</option>
+              <option value="2">2 Boosters (+50% em 1 ent. / +25% em 2 ent.)</option>
             </select>
           </div>
         </div>
@@ -1320,12 +1313,12 @@
       warp_core: [
         {
           id: 'v1_compact', name: '🟢 Compacta Anti-Travamento (Recomendada!)', tag: '0 Splitters • 5 × 9 • ZERO Mistura', profile: 'zero_split',
-          desc: 'Menor (5×9) e 100% anti-travamento! Use Warp/Lightspeed Conveyor na saída do Fab #2 + 2 Boosters (topo/fundo) pra atingir o teto real!',
+          desc: 'Menor (5×9) e 100% anti-travamento! Use Warp/Lightspeed Conveyor na saída do Fab #2 (ou Seller colado) e Boosters horizontais nos geradores do Y=6!',
           rows: 5, cols: 9, rowNames: { 1: 'Z=1 (Em+Star)', 2: 'Z=2 (Crn→Fab#2)', 3: 'Z=3 (Tel Cima)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
           y1: WARP_V1_Y1, y6: WARP_V1_Y6,
           tips: [
-            { title: 'Atenção à Esteira!', text: 'Um Fabricator Mk 8 faz 1.600 Warp Cores/min (2.400/min com 2 Boosters!). Se usar Fast (300/m) ou Express (600/m), a esteira trava o lucro — use Warp Conveyor ($2,5M • 2.400/m) ou Lightspeed!' },
-            { title: 'Dica de Boosters ($400K)', text: 'Coloque Boosters encostados nos geradores Star/Amethyst/Emerald/Diamond (4 Boosters = 2× produção, cortando geradores extras pela metade!) e 2 Boosters (topo/fundo) no Fab #2!' },
+            { title: 'Atenção à Esteira de saída!', text: 'Um Fabricator Mk 8 gera até 1.600 Warp Cores/min — use Warp Conveyor ($2,5M • 2.400/m), Lightspeed ou encoste o Seller direto na saída!' },
+            { title: 'Boosters horizontais nos geradores ($400K)', text: 'Booster só funciona nos lados no mesmo Y (não em cima/baixo): encoste até 2–3 Boosters nos geradores Star/Amethyst/Emerald/Diamond em Y=6 (+50% a +75%) para economizar geradores extras!' },
             { title: 'ZERO Esteiras Misturadas!', text: 'Todo Assembler e Fabricator recebe cada ingrediente por um lado separado — nunca entope.' },
           ],
         },
@@ -1377,7 +1370,7 @@
           ],
           y6: [],
           tips: [
-            { title: 'ZERO Esteiras = ZERO gargalo!', text: 'Coloque o Seller direto em (8,2) e 4–5 Boosters ($400K) encostados no Void Gen (8,3) para dobrar o lucro de 1 único Void!' },
+            { title: 'Boosters horizontais no gerador', text: 'Coloque até 3 Boosters ($400K) pelos lados no mesmo Y do Void Gen (8,3) para +75% de produção sem gastar $15T em outro Void!' },
             { title: 'ZERO Gem Cutter!', text: 'Usa só máquinas baratas de upar — monta em 1 minuto.' },
             { title: 'Base de White Hole & Pocket Univ.', text: 'Já fica pronto se evoluir depois.' },
           ],
@@ -1421,7 +1414,7 @@
             { x: 10, z: 2, label: 'Void #5', sub: 'Void Shard', dir: '←', kind: 'gen', branch: 'b1' },
           ],
           tips: [
-            { title: 'Boosters cortam Void pela metade!', text: 'Com 4 Boosters ($1,6M) por Void, você precisa de muito menos Void Generators ($15T cada!) para lotar o Fabricator.' },
+            { title: 'Boosters horizontais economizam Void!', text: 'Com 3 Boosters ($1,2M) pelos lados no mesmo Y de cada Void, você economiza milhões/trilhões em Void Generators extras.' },
             { title: '3 Droppers exatos', text: 'Caem em (6,1) Star, (5,3) Sun e (9,3) Void.' },
             { title: 'Use Warp/Lightspeed na saída', text: 'Ou encoste o Seller direto em (9,2)!' },
           ],
@@ -1469,7 +1462,7 @@
           tips: [
             { title: 'ZERO Mistura!', text: 'Cada peça entra por um lado exclusivo do Fabricator (8,2).' },
             { title: 'Vira Warp Core depois!', text: 'Deixe 2 faixas livres acima pra encaixar Emerald+Star e transformar em Warp Core 5×9!' },
-            { title: 'Boosters nos geradores', text: '4 Boosters em Amethyst e Diamond economizam vários geradores extras.' },
+            { title: 'Boosters horizontais nos geradores', text: '2–3 Boosters nos lados livres (mesmo Y) de Amethyst e Diamond economizam geradores extras.' },
           ],
         },
         {
@@ -1546,7 +1539,7 @@
           y6: [],
           tips: [
             { title: 'Splitter sai em 2 Esteiras reais!', text: '(8,3)→ entra na ESQUERDA do Fabricator (9,3) e (7,4)↓ entra no TOPO do Mixer (7,5).' },
-            { title: 'Boosters no Sun Gen', text: 'Coloque 4–5 Boosters ($400K) no Sun Gen (4,5) para multiplicar a produção sem gastar $3T em outro Sun!' },
+            { title: 'Boosters horizontais no Sun Gen', text: 'Coloque até 3 Boosters ($400K) nos lados livres (mesmo Y) do Sun Gen (4,5) para +75% sem gastar $3T em outro Sun!' },
             { title: 'Zero Gem Cutter', text: 'Ótima opção intermediária/avançada.' },
           ],
         },
@@ -1769,10 +1762,10 @@
         return [
           {
             id: 'v1_direct', name: `🟢 Linha Direta (1 × ${cols} • 0 Esteiras)`, tag: `0 Splitters • 0 Droppers • ${cols} blocos`, profile: 'base',
-            desc: 'Encaixe em linha reta sem nenhuma esteira — aproveite os lados livres pra colocar até 4–5 Boosters ($400K) no gerador e 2–4 nas máquinas!',
+            desc: 'Encaixe em linha reta sem nenhuma esteira — aproveite os lados horizontais livres pra colocar até 3 Boosters ($400K) no gerador e 2 nas máquinas!',
             rows: 1, cols, rowNames: { 1: 'Z=1' }, y1, y6: [],
             tips: [
-              { title: 'Boosters ($400K) multiplicam tudo!', text: 'Coloque 4 Boosters ao redor do gerador (2× itens/min) e 2–4 nas máquinas para extrair o máximo sem gastar em geradores extras.' },
+              { title: 'Boosters horizontais ($400K)', text: 'Coloque até 3 Boosters pelos lados (mesmo Y) no gerador (+75%) e até 2 lados nas máquinas de 1 entrada (+50%).' },
               { title: 'ZERO Esteiras!', text: 'Máquinas coladas diretamente não sofrem limite de velocidade de esteira — coloque o Seller direto na saída!' },
               { title: 'Quer mais geradores na mesma máquina?', text: 'Use a versão com Andar Y=6 ao lado para jogar extras na mesma linha.' },
             ],
@@ -1816,7 +1809,7 @@
             rows: 2, cols, rowNames: { 1: `Z=1 (${recipe.inputs[0]})`, 2: `Z=2 (${recipe.inputs[1]}→Final)` }, y1, y6: [],
             tips: [
               { title: 'ZERO Travamento!', text: `Como ${recipe.inputs[0]} entra pelo TOPO e ${recipe.inputs[1]} pela ESQUERDA, mesmo se 1 lado lotar o outro nunca trava.` },
-              { title: 'Boosters fáceis!', text: `Coloque Boosters ($400K) em cima/baixo do ${recipe.machine} (+50%) e ao redor dos geradores (+100% a +150%)!` },
+              { title: 'Boosters horizontais!', text: `Coloque 1 Booster no lado livre (mesmo Y) do ${recipe.machine} (+25%) e até 3 lados nos geradores (+75%)!` },
               { title: 'Sub-receitas clicáveis', text: 'Se algum lado mostrar "Sub:", clique nele na Aba 2 (Árvore) para abrir a planta completa daquela peça!' },
             ],
           },
@@ -1852,7 +1845,7 @@
             tips: [
               { title: '3 Lados Separados = Zero Travamento!', text: `${recipe.inputs[0]} entra por CIMA, ${recipe.inputs[1]} pela ESQUERDA e ${recipe.inputs[2]} por BAIXO.` },
               { title: 'Sub-módulos clicáveis', text: 'Clique em qualquer sub-peça na Aba 2 (Árvore) para abrir a planta exata dela!' },
-              { title: 'Use 2 Boosters no Final', text: `Topo + fundo do ${recipe.machine} estão livres para +50% velocidade!` },
+              { title: 'Boosters nos geradores (mesmo Y)', text: `Como o ${recipe.machine} usa os 4 lados horizontais (3 entradas + 1 saída), coloque os Boosters nos lados livres dos geradores e máquinas de 1–2 entradas!` },
             ],
           },
           {
@@ -1963,8 +1956,8 @@
           dropperMk: Math.max(1, Math.min(8, Number(p.dropperMk) || 1)),
           liftMk: Math.max(1, Math.min(8, Number(p.liftMk) || 1)),
           beltId: CONVEYOR_BY_ID[p.beltId] ? p.beltId : 'conveyor',
-          genBoosters: Math.max(0, Math.min(6, Number(p.genBoosters) || 0)),
-          machBoosters: Math.max(0, Math.min(4, Number(p.machBoosters) || 0)),
+          genBoosters: Math.max(0, Math.min(3, Number(p.genBoosters) || 0)),
+          machBoosters: Math.max(0, Math.min(2, Number(p.machBoosters) || 0)),
           onboarded: Boolean(p.onboarded),
         };
       }
@@ -1979,15 +1972,20 @@
     function getSellerTier() { return SELLER_TIERS[Math.max(0, Math.min(7, (Number(savedState.sellerMk) || 1) - 1))]; }
     function getSellMult() { return getSellerTier().mult; }
     function getBelt() { return CONVEYOR_BY_ID[savedState.beltId] || CONVEYORS[0]; }
-    function getGenRateMin() { return 20 * (1 + 0.25 * (Number(savedState.genBoosters) || 0)); }
+    function getGenRateMin() { return 20 * (1 + 0.25 * Math.min(3, Number(savedState.genBoosters) || 0)); }
+    function getMaxHorizBoosters(mtype) {
+      const m = MACHINES[mtype];
+      return m ? Math.max(0, 3 - (m.inputs || 1)) : 0; // 1-in -> 2 sides, 2-in -> 1 side, 3+-in -> 0 sides
+    }
     function getMachStats(mtype) {
       const m = MACHINES[mtype] || MACHINES['Assembler'];
       const mk = Math.max(1, Math.min(8, Number(savedState.upgrades[mtype]) || 1));
       const baseSec = m.sec[mk - 1];
-      const boostMult = 1 + 0.25 * (Number(savedState.machBoosters) || 0);
+      const effBoost = Math.min(getMaxHorizBoosters(mtype), Number(savedState.machBoosters) || 0);
+      const boostMult = 1 + 0.25 * effBoost;
       const craftsMin = (60 / baseSec) * boostMult;
       const bonusMult = BONUS_MULTS[mk - 1];
-      return { mk, baseSec, craftsMin, bonusMult, maxOutMin: craftsMin * bonusMult, nextCost: mk < 8 ? m.costs[mk] : null };
+      return { mk, baseSec, craftsMin, bonusMult, maxOutMin: craftsMin * bonusMult, effBoost, nextCost: mk < 8 ? m.costs[mk] : null };
     }
     function getLogiRateMin(type) {
       const lm = LOGI_MACHINES[type];
@@ -2098,7 +2096,7 @@
         });
         Object.entries(dag.machCounts).forEach(([mn, q]) => { const qty = q * scale; machTotals[mn] = qty; totalMachs += qty; });
         const rateMin = simOut[finalNode.id];
-        const totalBoosters = totalGens * savedState.genBoosters + totalMachs * savedState.machBoosters;
+        const totalBoosters = totalGens * savedState.genBoosters + Object.entries(machTotals).reduce((s, [mn, q]) => s + q * Math.min(getMaxHorizBoosters(mn), savedState.machBoosters), 0);
         const recBelt = hasBeltsInBp ? recommendedBeltFor(peakBeltNeededMin) : null;
         return { rateMin, profitMin: rateMin * effPrice, genTotals, machTotals, totalGens, totalMachs, genCost, belts: bpBelts, droppers, splitters, lifts, totalBoosters, peakBeltNeededMin, recBelt, optCount, optOutMin, beltBottlenecks, dropperBottlenecks, machBottlenecks, genBottlenecks };
       }
@@ -2193,7 +2191,7 @@
           totalMachs += cnt;
         }
       }
-      const totalBoosters = totalGens * savedState.genBoosters + totalMachs * savedState.machBoosters;
+      const totalBoosters = totalGens * savedState.genBoosters + Object.entries(machTotals).reduce((s, [mn, q]) => s + q * Math.min(getMaxHorizBoosters(mn), savedState.machBoosters), 0);
       const recBelt = hasBeltsInBp ? recommendedBeltFor(peakBeltNeededMin) : null;
       return {
         rateMin: effectiveFinalOut, profitMin: effectiveFinalOut * effPrice,
@@ -2965,8 +2963,8 @@
       savedState.incomeUnit = Number(obSelectedUnit) || 1e6;
       savedState.advMaxGen = document.getElementById('ob-max-gen').value || 'Netherite';
       savedState.beltId = document.getElementById('ob-belt').value || 'conveyor';
-      savedState.genBoosters = Math.max(0, Math.min(6, Number(document.getElementById('ob-gen-boost').value) || 0));
-      savedState.machBoosters = Math.max(0, Math.min(4, Number(document.getElementById('ob-mach-boost').value) || 0));
+      savedState.genBoosters = Math.max(0, Math.min(3, Number(document.getElementById('ob-gen-boost').value) || 0));
+      savedState.machBoosters = Math.max(0, Math.min(2, Number(document.getElementById('ob-mach-boost').value) || 0));
       savedState.onboarded = true;
       persist();
       document.getElementById('welcome-modal').classList.add('hidden');
