@@ -441,6 +441,7 @@
     }
   
   
+  
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen p-3 sm:p-5 pb-24">
@@ -640,7 +641,7 @@
         <!-- 4 CLEAN KPIs -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-[var(--border)]">
           <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] p-2.5">
-            <div class="text-xs text-[var(--muted-foreground)]">Lucro Real Estimado</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Lucro Real (Ticks 20 TPS)</div>
             <div id="kpi-profit-min" class="text-base font-bold font-mono text-[var(--success)] mt-0.5"></div>
             <div id="kpi-rate" class="text-xs text-[var(--muted-foreground)]"></div>
           </div>
@@ -1288,7 +1289,9 @@
       { x: 6, z: 1, label: 'Star #2', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'b0' },
       { x: 7, z: 1, label: 'Dropper ⬇', sub: 'Cai em (7,1)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 8, z: 1, label: 'Star #3', sub: 'Fallen Star', dir: '←', kind: 'gen', branch: 'b0' },
-      { x: 7, z: 2, label: 'Star #4', sub: 'Fallen Star', dir: '↑', kind: 'gen', branch: 'b0' },
+      { x: 6, z: 2, label: 'Star #4', sub: 'Fallen Star', dir: '→', kind: 'gen', branch: 'b0' },
+      { x: 7, z: 2, label: 'Esteira', sub: 'Só Star', dir: '↑', kind: 'belt', branch: 'belt' },
+      { x: 8, z: 2, label: 'Star #5', sub: 'Fallen Star', dir: '←', kind: 'gen', branch: 'b0' },
       { x: 4, z: 3, label: 'Diamond #2', sub: 'Diamond', dir: '→', kind: 'gen', branch: 'b2' },
       { x: 5, z: 3, label: 'Dropper ⬇', sub: 'Cai em (5,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 6, z: 3, label: 'Diamond #3', sub: 'Diamond', dir: '←', kind: 'gen', branch: 'b2' },
@@ -1297,10 +1300,10 @@
       { x: 7, z: 3, label: 'Dropper ⬇', sub: 'Cai em (7,3)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 8, z: 3, label: 'Esteira', sub: 'Só Amethyst', dir: '←', kind: 'belt', branch: 'belt' },
       { x: 9, z: 3, label: 'Amethyst #2', sub: 'Amethyst', dir: '←', kind: 'gen', branch: 'b2' },
-      { x: 8, z: 2, label: 'Amethyst #3', sub: 'Amethyst', dir: '↓', kind: 'gen', branch: 'b2' },
-      { x: 7, z: 4, label: 'Amethyst #4', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'b2' },
+      { x: 7, z: 4, label: 'Amethyst #3', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'b2' },
       { x: 8, z: 4, label: 'Esteira', sub: 'Só Amethyst', dir: '↑', kind: 'belt', branch: 'belt' },
-      { x: 9, z: 4, label: 'Amethyst #5', sub: 'Amethyst', dir: '←', kind: 'gen', branch: 'b2' },
+      { x: 9, z: 4, label: 'Amethyst #4', sub: 'Amethyst', dir: '←', kind: 'gen', branch: 'b2' },
+      { x: 8, z: 5, label: 'Amethyst #5', sub: 'Amethyst', dir: '↑', kind: 'gen', branch: 'b2' },
       { x: 4, z: 5, label: 'Echo #2', sub: 'Echo Shard', dir: '→', kind: 'gen', branch: 'b2' },
       { x: 5, z: 5, label: 'Dropper ⬇', sub: 'Cai em (5,5)', dir: '⬇', kind: 'dropper', branch: 'dropper' },
       { x: 9, z: 2, label: 'Saída Lift ⬆', sub: 'Vem de (9,2)', dir: '→', kind: 'belt', branch: 'lift' },
@@ -1313,13 +1316,13 @@
       warp_core: [
         {
           id: 'v1_compact', name: '🟢 Compacta Anti-Travamento (Recomendada!)', tag: '0 Splitters • 5 × 9 • ZERO Mistura', profile: 'zero_split',
-          desc: 'Menor (5×9) e 100% anti-travamento! Use Warp/Lightspeed Conveyor na saída do Fab #2 (ou Seller colado) e Boosters horizontais nos geradores do Y=6!',
+          desc: 'Menor (5×9), 0 Splitters e 0 Boosters! Já fecha 100% no teto real de ticks do Fabricator Mk 8 (~$279B/min por módulo, $558B–$580B/min com 2 módulos!).',
           rows: 5, cols: 9, rowNames: { 1: 'Z=1 (Em+Star)', 2: 'Z=2 (Crn→Fab#2)', 3: 'Z=3 (Tel Cima)', 4: 'Z=4 (Tel Meio)', 5: 'Z=5 (Debris+Echo)' },
           y1: WARP_V1_Y1, y6: WARP_V1_Y6,
           tips: [
-            { title: 'Atenção à Esteira de saída!', text: 'Um Fabricator Mk 8 gera até 1.600 Warp Cores/min — use Warp Conveyor ($2,5M • 2.400/m), Lightspeed ou encoste o Seller direto na saída!' },
-            { title: 'Boosters horizontais nos geradores ($400K)', text: 'Booster só funciona nos lados no mesmo Y (não em cima/baixo): encoste até 2–3 Boosters nos geradores Star/Amethyst/Emerald/Diamond em Y=6 (+50% a +75%) para economizar geradores extras!' },
-            { title: 'ZERO Esteiras Misturadas!', text: 'Todo Assembler e Fabricator recebe cada ingrediente por um lado separado — nunca entope.' },
+            { title: 'Por que dá ~$280B/min por módulo no Mk 8?', text: 'No Minecraft (20 ticks/s), 0,1125s do Fabricator Mk 8 = 2,25 ticks, que arredonda pra 3 ticks (0,15s = 400 crafts/min = 1.200 Warp Cores/min ≈ $279B/min)! Ping da Europa não reduz o ganho.' },
+            { title: '100% eficiente SEM Boosters!', text: 'Com 3× Star, 3× Emerald, 3× Diamond, 3× Amethyst e 1× Echo (tudo Mk 8), cada módulo 5×9 roda no teto real sem precisar ocupar espaço com Boosters.' },
+            { title: 'Esteira de saída', text: '1.200 Warp Cores/min exige Hyper Conveyor ($100K) ou superior (Warp/Lightspeed) — ou Seller colado direto na saída!' },
           ],
         },
         {
@@ -1983,9 +1986,12 @@
       const baseSec = m.sec[mk - 1];
       const effBoost = Math.min(getMaxHorizBoosters(mtype), Number(savedState.machBoosters) || 0);
       const boostMult = 1 + 0.25 * effBoost;
-      const craftsMin = (60 / baseSec) * boostMult;
+      // Real Minecraft 20-TPS integer tick rounding: e.g. Fab Mk8 0.1125s = 2.25 ticks -> 3 ticks (0.15s = 400/min)
+      const rawSec = baseSec / boostMult;
+      const tickSec = Math.max(0.05, Math.ceil(rawSec * 20 - 1e-6) / 20);
+      const craftsMin = 60 / tickSec;
       const bonusMult = BONUS_MULTS[mk - 1];
-      return { mk, baseSec, craftsMin, bonusMult, maxOutMin: craftsMin * bonusMult, effBoost, nextCost: mk < 8 ? m.costs[mk] : null };
+      return { mk, baseSec, tickSec, craftsMin, bonusMult, maxOutMin: craftsMin * bonusMult, effBoost, nextCost: mk < 8 ? m.costs[mk] : null };
     }
     function getLogiRateMin(type) {
       const lm = LOGI_MACHINES[type];
